@@ -10,6 +10,8 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 import { bookColor, bookGradient, obiFor } from "@/lib/theme-colors";
 import { BookLockedDialog } from "@/components/learn/BookLockedDialog";
 import { bookStatus, currentBook } from "@/lib/book-progress";
+import { useT } from "@/lib/i18n";
+import { learn as dict } from "@/lib/i18n/learn";
 
 export const Route = createFileRoute("/learn/overview")({
   head: () => {
@@ -66,6 +68,7 @@ export const Route = createFileRoute("/learn/overview")({
 });
 
 function LearnOverview() {
+  const t = useT(dict);
   const { hydrated } = useProgressTick();
   const { color: colorOn, dark, hydrated: themeReady } = useTheme();
   const gradientOn = themeReady && colorOn;
@@ -126,17 +129,15 @@ function LearnOverview() {
     >
       <div className="mx-auto max-w-4xl px-6 py-12">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h1 className="font-display text-4xl text-foreground">Course overview</h1>
+          <h1 className="font-display text-4xl text-foreground">{t("courseOverviewTitle")}</h1>
           <Link
             to="/learn"
             className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
-            Resume where I left off →
+            {t("resumeLink")}
           </Link>
         </div>
-        <p className="mt-2 text-muted-foreground">
-          All five Japanese From Zero books, unit by unit in the order the books teach them.
-        </p>
+        <p className="mt-2 text-muted-foreground">{t("overviewSubtitle")}</p>
 
         <div className="mt-10 space-y-10">
           {books.map((book) => {
@@ -157,7 +158,9 @@ function LearnOverview() {
                 <section id={`book-${book.id}`} className="scroll-mt-20">
                   <div className="flex items-baseline justify-between">
                     <h2 className="font-display text-2xl text-foreground">{book.title}</h2>
-                    <span className="text-xs text-muted-foreground">Level {book.level}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {t("levelLabel", { level: book.level })}
+                    </span>
                   </div>
 
                   {units.length === 0 ? (
@@ -178,7 +181,7 @@ function LearnOverview() {
                                     }`}
                                   >
                                     {u.label}
-                                    {isNext ? " · Up next" : null}
+                                    {isNext ? t("upNext") : null}
                                   </div>
                                   <div className="mt-1 font-medium text-foreground">{u.title}</div>
                                 </div>
@@ -186,10 +189,10 @@ function LearnOverview() {
 
                               <div className="flex items-center gap-3">
                                 {locked ? (
-                                  <Lock aria-label="Locked" className="size-4" />
+                                  <Lock aria-label={t("lockedAria")} className="size-4" />
                                 ) : complete ? (
                                   <Check
-                                    aria-label="Completed"
+                                    aria-label={t("completedAria")}
                                     className="size-4 text-foreground"
                                   />
                                 ) : null}
@@ -230,10 +233,8 @@ function LearnOverview() {
                             params={{ bookId: book.id }}
                             className="inline-flex items-center gap-2 rounded-lg border border-border bg-card shadow-sheet px-4 py-3 text-sm text-foreground transition-colors hover:border-foreground/40"
                           >
-                            <span className="font-medium">Take the Book Test</span>
-                            <span className="text-muted-foreground">
-                              — a random 15% sample of every lesson
-                            </span>
+                            <span className="font-medium">{t("takeBookTest")}</span>
+                            <span className="text-muted-foreground">{t("randomSample")}</span>
                           </Link>
                         ) : !locked ? (
                           <Link
@@ -241,12 +242,12 @@ function LearnOverview() {
                             params={{ bookId: book.id }}
                             className="inline-flex items-center gap-2 rounded-lg border border-dashed border-border bg-card/40 px-4 py-3 text-sm text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
                           >
-                            <span className="font-medium">Book Test</span>
-                            <span>— finish the book first, or test out if you already know it</span>
+                            <span className="font-medium">{t("bookTestLabel")}</span>
+                            <span>{t("finishBookFirst")}</span>
                           </Link>
                         ) : (
                           <div className="rounded-lg border border-dashed border-border bg-card/40 px-4 py-3 text-sm text-muted-foreground">
-                            Book Test locked — pass the previous book's test first.
+                            {t("bookTestLocked")}
                           </div>
                         )}
                       </div>
@@ -267,12 +268,11 @@ function LearnOverview() {
 }
 
 function EmptyBook() {
+  const t = useT(dict);
   return (
     <div className="mt-4 rounded-xl border border-dashed border-border bg-card/40 p-8 text-center">
-      <p className="font-display text-lg text-foreground">Not available yet</p>
-      <p className="mt-2 text-sm text-muted-foreground">
-        This book's lessons haven't been added to the app yet.
-      </p>
+      <p className="font-display text-lg text-foreground">{t("notAvailableYet")}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("bookNotAdded")}</p>
     </div>
   );
 }

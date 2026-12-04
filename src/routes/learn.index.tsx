@@ -3,6 +3,8 @@ import { useEffect } from "react";
 import { books, orderedUnits } from "@/content/registry";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { getState } from "@/lib/progress-store";
+import { useT } from "@/lib/i18n";
+import { learn as dict } from "@/lib/i18n/learn";
 
 export const Route = createFileRoute("/learn/")({
   head: () => ({
@@ -63,6 +65,7 @@ function resumeTarget(): { bookId: string; unitId: string } | null {
 }
 
 function LearnResume() {
+  const t = useT(dict);
   const hydrated = useHydrated();
   const navigate = useNavigate();
 
@@ -80,10 +83,10 @@ function LearnResume() {
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-24 text-center">
-      <h1 className="font-display text-3xl text-foreground">Picking up where you left off…</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Taking you to your current lesson.</p>
+      <h1 className="font-display text-3xl text-foreground">{t("pickingUpWhereLeftOff")}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">{t("takingYouToLesson")}</p>
       <Link to="/learn/overview" className="mt-6 inline-block text-accent hover:underline">
-        Course overview
+        {t("courseOverviewLink")}
       </Link>
     </div>
   );

@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import type { Book } from "@/content/schema";
 import { bookStatus, currentBook } from "@/lib/book-progress";
+import { useT } from "@/lib/i18n";
+import { learn as dict } from "@/lib/i18n/learn";
 
 /**
  * Explains why a book is inaccessible: its predecessor's test hasn't been
@@ -12,6 +14,7 @@ import { bookStatus, currentBook } from "@/lib/book-progress";
  * scaffold, to match what's actually in use in this app.
  */
 export function BookLockedDialog({ book, onClose }: { book: Book; onClose: () => void }) {
+  const t = useT(dict);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -33,7 +36,7 @@ export function BookLockedDialog({ book, onClose }: { book: Book; onClose: () =>
       className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/40 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Book locked"
+      aria-label={t("bookLockedAria")}
       onClick={onClose}
     >
       <div
@@ -41,11 +44,13 @@ export function BookLockedDialog({ book, onClose }: { book: Book; onClose: () =>
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-start justify-between gap-4">
-          <h2 className="font-display text-lg text-foreground">{book.title} is locked</h2>
+          <h2 className="font-display text-lg text-foreground">
+            {t("bookIsLocked", { title: book.title })}
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("closeAria")}
             className="rounded-md px-2 py-1 text-muted-foreground hover:text-foreground"
           >
             ✕
@@ -53,15 +58,14 @@ export function BookLockedDialog({ book, onClose }: { book: Book; onClose: () =>
         </div>
 
         <p className="text-sm text-muted-foreground">
-          Each book opens once you pass the previous book's test.
-          {current ? (
-            <>
-              {" "}
-              You're working through {current.title}: {status!.done} of {status!.units.length} units
-              done. Finish it and take its test, or test out of it now if you already know the
-              material.
-            </>
-          ) : null}
+          {t("eachBookOpens")}
+          {current
+            ? t("workingThrough", {
+                title: current.title,
+                done: status!.done,
+                total: status!.units.length,
+              })
+            : null}
         </p>
 
         <div className="mt-4 flex flex-wrap justify-end gap-2">
@@ -70,7 +74,7 @@ export function BookLockedDialog({ book, onClose }: { book: Book; onClose: () =>
             onClick={onClose}
             className="rounded-md border border-input bg-background px-3 py-1.5 text-sm hover:bg-muted"
           >
-            Close
+            {t("closeButton")}
           </button>
           {current ? (
             <>
@@ -80,7 +84,9 @@ export function BookLockedDialog({ book, onClose }: { book: Book; onClose: () =>
                 onClick={onClose}
                 className="rounded-md border border-input bg-background px-3 py-1.5 text-sm hover:bg-muted"
               >
-                {status!.firstIncomplete ? `Test out of ${current.title}` : "Take the Book Test"}
+                {status!.firstIncomplete
+                  ? t("testOutOf", { title: current.title })
+                  : t("takeBookTest")}
               </Link>
               {status!.firstIncomplete ? (
                 <Link
@@ -89,7 +95,7 @@ export function BookLockedDialog({ book, onClose }: { book: Book; onClose: () =>
                   onClick={onClose}
                   className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
                 >
-                  Continue {current.title}
+                  {t("continueBook", { title: current.title })}
                 </Link>
               ) : null}
             </>
