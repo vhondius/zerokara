@@ -3,6 +3,8 @@ import type { KanaEntry, PracticeScript } from "@/lib/kana-index";
 import { entryAnswer } from "@/lib/kana-index";
 import { ReportButton } from "@/components/lesson/ReportButton";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { useT } from "@/lib/i18n";
+import { strokeTrace as dict } from "@/lib/i18n/stroke-trace";
 
 type Mode = "animate" | "quiz";
 
@@ -292,15 +294,16 @@ function sampleMedians(paths: string[], samples = 8): number[][][] {
 }
 
 export function StrokeTrace({ entries }: { entries: KanaEntry[] }) {
+  const t = useT(dict);
   const [i, setI] = useState(0);
   const [mode, setMode] = useState<Mode>("animate");
-  const { hideCharacterInTrace, setHideCharacterInTrace } = useTheme();
+  const { hideCharacterInTrace, setHideCharacterInTrace, language } = useTheme();
   const hideCharacter = hideCharacterInTrace && mode === "quiz";
 
   if (entries.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border bg-card/40 p-8 text-center text-sm text-muted-foreground">
-        No characters in this filter yet.
+        {t("noCharactersFilter")}
       </div>
     );
   }
@@ -314,13 +317,17 @@ export function StrokeTrace({ entries }: { entries: KanaEntry[] }) {
           <span className="jp text-4xl text-accent" aria-hidden={hideCharacter}>
             {hideCharacter ? "?" : entry.char}
           </span>
-          <span className="font-display text-2xl text-foreground">{entryAnswer(entry)}</span>
-          <span className="text-xs text-muted-foreground">{entry.stroke_count} strokes</span>
+          <span className="font-display text-2xl text-foreground">
+            {entryAnswer(entry, language)}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {t("strokeCountLabel", { n: entry.stroke_count })}
+          </span>
           <ReportButton
             sectionType={`practice_${entry.script}_trace`}
             itemType={entry.script === "kanji" ? "kanji_character" : "kana_character"}
             itemId={entry.char}
-            label={`${entry.char} · ${entryAnswer(entry)}`}
+            label={`${entry.char} · ${entryAnswer(entry, language)}`}
             snapshot={entry}
             context={{
               bookId: entry.bookId,
@@ -339,7 +346,7 @@ export function StrokeTrace({ entries }: { entries: KanaEntry[] }) {
                 onClick={() => setMode(m)}
                 className={`rounded px-3 py-1.5 transition-colors ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
-                {m === "animate" ? "Watch strokes" : "Trace it"}
+                {m === "animate" ? t("watchStrokes") : t("traceIt")}
               </button>
             ))}
           </div>
@@ -349,10 +356,10 @@ export function StrokeTrace({ entries }: { entries: KanaEntry[] }) {
             onClick={() => setHideCharacterInTrace(!hideCharacterInTrace)}
             title={
               mode !== "quiz"
-                ? "Switch to Trace it to hide the character"
+                ? t("switchToTraceToHide")
                 : hideCharacterInTrace
-                  ? "Show the character again"
-                  : "Hide the character while tracing"
+                  ? t("showCharacterAgain")
+                  : t("hideCharacterWhileTracing")
             }
             className={`rounded-md border px-3 py-1.5 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
               hideCharacterInTrace && mode === "quiz"
@@ -360,7 +367,7 @@ export function StrokeTrace({ entries }: { entries: KanaEntry[] }) {
                 : "border-border bg-background text-muted-foreground hover:text-foreground"
             }`}
           >
-            {hideCharacterInTrace ? "Character hidden" : "Hide character"}
+            {hideCharacterInTrace ? t("characterHidden") : t("hideCharacterButton")}
           </button>
         </div>
       </div>
@@ -379,14 +386,14 @@ export function StrokeTrace({ entries }: { entries: KanaEntry[] }) {
       </div>
       {entry.char.length > 1 ? (
         <p className="text-center text-xs text-muted-foreground">
-          Compound kana — practice each glyph, then read them together as{" "}
+          {t("compoundKanaPrefix")}
           <span className="jp text-foreground">{entry.char}</span>.
         </p>
       ) : null}
 
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
-          Introduced in{" "}
+          {t("introducedIn")}{" "}
           <span className="text-foreground">
             {entry.unitLabel} — {entry.unitTitle}
           </span>
@@ -397,14 +404,14 @@ export function StrokeTrace({ entries }: { entries: KanaEntry[] }) {
             onClick={() => setI((n) => (n - 1 + entries.length) % entries.length)}
             className="rounded-md border border-input bg-background px-3 py-1.5 hover:bg-muted"
           >
-            ← Prev
+            {t("prevButton")}
           </button>
           <button
             type="button"
             onClick={() => setI((n) => (n + 1) % entries.length)}
             className="rounded-md bg-primary px-3 py-1.5 text-primary-foreground hover:bg-primary/90"
           >
-            Next →
+            {t("nextButton")}
           </button>
         </div>
       </div>
@@ -425,6 +432,7 @@ function TraceCanvas({
   hideCharacter: boolean;
   compact?: boolean;
 }) {
+  const t = useT(dict);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const size = compact ? 240 : 300;
@@ -502,12 +510,12 @@ function TraceCanvas({
       />
       <p className={`text-center text-xs text-muted-foreground ${compact ? "max-w-[240px]" : ""}`}>
         {status === "loading"
-          ? "Loading stroke data…"
+          ? t("loadingStrokeData")
           : status === "error"
-            ? "Couldn't load stroke data for this character."
+            ? t("couldntLoadStrokeData")
             : mode === "animate"
-              ? "Watch the stroke order, then switch to Trace it."
-              : "Draw each stroke on the grid. Each one is checked as you go."}
+              ? t("watchThenTrace")
+              : t("drawEachStroke")}
       </p>
     </div>
   );

@@ -1,0 +1,43 @@
+import { plural } from "./index";
+import type { AreaDict } from "./index";
+
+export const strokeTrace: AreaDict = {
+  en: {
+    noCharactersFilter: "No characters in this filter yet.",
+    strokeCountLabel: (v) => `${v.n} ${plural(Number(v.n), "stroke", "strokes")}`,
+    watchStrokes: "Watch strokes",
+    traceIt: "Trace it",
+    switchToTraceToHide: "Switch to Trace it to hide the character",
+    showCharacterAgain: "Show the character again",
+    hideCharacterWhileTracing: "Hide the character while tracing",
+    characterHidden: "Character hidden",
+    hideCharacterButton: "Hide character",
+    compoundKanaPrefix: "Compound kana — practice each glyph, then read them together as ",
+    introducedIn: "Introduced in",
+    prevButton: "← Prev",
+    nextButton: "Next →",
+    loadingStrokeData: "Loading stroke data…",
+    couldntLoadStrokeData: "Couldn't load stroke data for this character.",
+    watchThenTrace: "Watch the stroke order, then switch to Trace it.",
+    drawEachStroke: "Draw each stroke on the grid. Each one is checked as you go.",
+  },
+  nl: {
+    noCharactersFilter: "Nog geen tekens in dit filter.",
+    strokeCountLabel: (v) => `${v.n} ${plural(Number(v.n), "streek", "streken")}`,
+    watchStrokes: "Bekijk streken",
+    traceIt: "Natekenen",
+    switchToTraceToHide: "Schakel over naar Natekenen om het teken te verbergen",
+    showCharacterAgain: "Toon het teken opnieuw",
+    hideCharacterWhileTracing: "Verberg het teken tijdens het natekenen",
+    characterHidden: "Teken verborgen",
+    hideCharacterButton: "Teken verbergen",
+    compoundKanaPrefix: "Samengestelde kana — oefen elk teken apart, en lees ze dan samen als ",
+    introducedIn: "Geïntroduceerd in",
+    prevButton: "← Vorige",
+    nextButton: "Volgende →",
+    loadingStrokeData: "Streekgegevens laden…",
+    couldntLoadStrokeData: "Kan de streekgegevens voor dit teken niet laden.",
+    watchThenTrace: "Bekijk de streekvolgorde en schakel dan over naar Natekenen.",
+    drawEachStroke: "Teken elke streek op het raster. Elke streek wordt direct gecontroleerd.",
+  },
+};
