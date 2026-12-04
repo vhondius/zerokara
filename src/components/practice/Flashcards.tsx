@@ -5,6 +5,9 @@ import type { KanaEntry } from "@/lib/kana-index";
 import { entryAnswer, entryReadings } from "@/lib/kana-index";
 import { ReportButton } from "@/components/lesson/ReportButton";
 import { ExampleWords } from "@/components/lesson/ExampleWords";
+import { useTheme } from "@/components/theme/ThemeProvider";
+import { t, useT } from "@/lib/i18n";
+import { flashcards as dict } from "@/lib/i18n/flashcards";
 
 export type DeckCard = {
   key: string;
@@ -37,6 +40,7 @@ export function FlashcardDeck({
   empty?: ReactNode;
   compact?: boolean;
 }) {
+  const tf = useT(dict);
   const deck = useMemo(() => shuffle(cards), [cards]);
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -86,7 +90,7 @@ export function FlashcardDeck({
   if (!card) {
     return (
       <div className="rounded-lg border border-dashed border-border bg-card/40 p-8 text-center text-sm text-muted-foreground">
-        {empty ?? "No cards in this filter yet."}
+        {empty ?? tf("noCardsDefault")}
       </div>
     );
   }
@@ -95,12 +99,10 @@ export function FlashcardDeck({
     <div ref={rootRef} data-deck className="space-y-4">
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex items-center gap-2">
-          Card {i + 1} / {deck.length}
+          {tf("cardCounter", { i: i + 1, total: deck.length })}
           {card.report}
         </span>
-        <span className="text-right">
-          {touch ? "Tap the card to flip" : "Click card or press F to flip · ← → to navigate"}
-        </span>
+        <span className="text-right">{touch ? tf("tapToFlip") : tf("clickOrFToFlip")}</span>
       </div>
       {/* Keyed per card: a new card mounts face-down instead of fading out the next card's answer. */}
       <button
@@ -137,18 +139,18 @@ export function FlashcardDeck({
         <button
           type="button"
           onClick={prev}
-          aria-label="Previous card"
+          aria-label={tf("prevCardAria")}
           className="rounded-md border border-input bg-background px-4 py-2 text-sm hover:bg-muted"
         >
-          ← Prev
+          {tf("prevCard")}
         </button>
         <button
           type="button"
           onClick={next}
-          aria-label="Next card"
+          aria-label={tf("nextCardAria")}
           className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
-          Next →
+          {tf("nextCard")}
         </button>
       </div>
     </div>
@@ -157,60 +159,54 @@ export function FlashcardDeck({
 
 /** Kana / kanji flashcards. */
 export function Flashcards({ cards }: { cards: KanaEntry[] }) {
-  const deckCards: DeckCard[] = cards.map((card) => ({
-    key: card.char,
-    front: <span className="jp text-8xl text-foreground">{card.char}</span>,
-    back: <span className="text-5xl">{entryAnswer(card)}</span>,
-    sub:
-      entryReadings(card) || card.example_words?.length ? (
-        <span className="block">
-          {entryReadings(card) ? <span className="jp">{entryReadings(card)}</span> : null}
-          {card.script === "kanji" ? (
-            <span className="mx-auto block w-fit text-left">
-              <ExampleWords words={card.example_words ?? []} max={3} />
-            </span>
-          ) : null}
-        </span>
-      ) : undefined,
-    footerLeft: `${card.stroke_count} stroke${card.stroke_count === 1 ? "" : "s"}`,
-    footerRight: (
-      <>
-        Introduced in{" "}
-        <span className="text-foreground">
-          {card.unitLabel} — {card.unitTitle}
-        </span>
-      </>
-    ),
-    frontLabel: `Card showing character ${card.char}. Activate to reveal the answer.`,
-    backLabel: `Card showing answer ${entryAnswer(card)} for ${card.char}. Activate to hide the answer.`,
-    report: (
-      <ReportButton
-        sectionType={`practice_${card.script}_flashcards`}
-        itemType={card.script === "kanji" ? "kanji_character" : "kana_character"}
-        itemId={card.char}
-        label={`${card.char} · ${entryAnswer(card)}`}
-        snapshot={card}
-        context={{
-          bookId: card.bookId,
-          unitId: card.unitId,
-          unitLabel: card.unitLabel,
-          unitTitle: card.unitTitle,
-        }}
-      />
-    ),
-  }));
-
-  return (
-    <FlashcardDeck
-      cards={deckCards}
-      empty={
+  const { language } = useTheme();
+  const deckCards: DeckCard[] = cards.map((card) => {
+    const answer = entryAnswer(card, language);
+    return {
+      key: card.char,
+      front: <span className="jp text-8xl text-foreground">{card.char}</span>,
+      back: <span className="text-5xl">{answer}</span>,
+      sub:
+        entryReadings(card) || card.example_words?.length ? (
+          <span className="block">
+            {entryReadings(card) ? <span className="jp">{entryReadings(card)}</span> : null}
+            {card.script === "kanji" ? (
+              <span className="mx-auto block w-fit text-left">
+                <ExampleWords words={card.example_words ?? []} max={3} />
+              </span>
+            ) : null}
+          </span>
+        ) : undefined,
+      footerLeft: t(dict, language, "strokeCount", { n: card.stroke_count }),
+      footerRight: (
         <>
-          No characters in this filter yet. Complete a unit that introduces hiragana, or switch to
-          "All characters".
+          {t(dict, language, "introducedIn")}{" "}
+          <span className="text-foreground">
+            {card.unitLabel} — {card.unitTitle}
+          </span>
         </>
-      }
-    />
-  );
+      ),
+      frontLabel: t(dict, language, "kanaFrontLabel", { char: card.char }),
+      backLabel: t(dict, language, "kanaBackLabel", { answer, char: card.char }),
+      report: (
+        <ReportButton
+          sectionType={`practice_${card.script}_flashcards`}
+          itemType={card.script === "kanji" ? "kanji_character" : "kana_character"}
+          itemId={card.char}
+          label={`${card.char} · ${answer}`}
+          snapshot={card}
+          context={{
+            bookId: card.bookId,
+            unitId: card.unitId,
+            unitLabel: card.unitLabel,
+            unitTitle: card.unitTitle,
+          }}
+        />
+      ),
+    };
+  });
+
+  return <FlashcardDeck cards={deckCards} empty={t(dict, language, "noCharactersEmpty")} />;
 }
 
 function shuffle<T>(arr: T[]): T[] {

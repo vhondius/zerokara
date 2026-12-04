@@ -10,11 +10,16 @@ import { isLenientlyCorrect } from "@/lib/grading";
 import { recordMistake, recordMistakeCorrect } from "@/lib/progress-store";
 import { ReportButton } from "@/components/lesson/ReportButton";
 import { useCoarsePointer } from "@/hooks/use-coarse-pointer";
+import { useTheme } from "@/components/theme/ThemeProvider";
+import { useT } from "@/lib/i18n";
+import { vocabulary as dict } from "@/lib/i18n/vocabulary";
 
 type Mode = "flashcards" | "quiz" | "mistakes";
 type Scope = "all" | "introduced";
 
 export function VocabularyPractice() {
+  const { language } = useTheme();
+  const t = useT(dict);
   const [mode, setMode] = useState<Mode>("flashcards");
   const [scope, setScope] = useState<Scope>("introduced");
   const [direction, setDirection] = useState<VocabDirection>("jp-to-en");
@@ -41,7 +46,7 @@ export function VocabularyPractice() {
           left: scoped[i]?.theme,
           right: (
             <>
-              Introduced in{" "}
+              {t("introducedIn")}{" "}
               <span className="text-foreground">
                 {scoped[i]?.unitLabel} — {scoped[i]?.unitTitle}
               </span>
@@ -64,8 +69,12 @@ export function VocabularyPractice() {
               }}
             />
           ) : undefined,
+        language,
       ),
-    [scoped, direction],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `t` is derived
+    // solely from `language`, already a dep; including it would recompute
+    // every render since useT() returns a new closure each time.
+    [scoped, direction, language],
   );
 
   return (
@@ -74,25 +83,23 @@ export function VocabularyPractice() {
         to="/practice"
         className="text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        ← All practice
+        {t("allPracticeBack")}
       </Link>
       <div className="mt-6 flex items-baseline gap-4">
         <span className="jp text-5xl text-accent">
           <Furigana text="単語" />
         </span>
-        <h1 className="font-display text-4xl text-foreground">Vocabulary</h1>
+        <h1 className="font-display text-4xl text-foreground">{t("pageTitle")}</h1>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Every word taught across the course, drillable outside the lessons.
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("pageDesc")}</p>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-md border border-border bg-background p-0.5 text-sm">
           {(
             [
-              { v: "flashcards", label: "Flashcards" },
-              { v: "quiz", label: "Quiz" },
-              { v: "mistakes", label: `Mistakes (${mistakeItems.length})` },
+              { v: "flashcards", label: t("modeFlashcards") },
+              { v: "quiz", label: t("modeQuiz") },
+              { v: "mistakes", label: t("modeMistakes", { n: mistakeItems.length }) },
             ] as { v: Mode; label: string }[]
           ).map((o) => (
             <button
@@ -108,8 +115,8 @@ export function VocabularyPractice() {
         <div className="inline-flex rounded-md border border-border bg-background p-0.5 text-xs">
           {(
             [
-              { v: "introduced", label: "Introduced so far" },
-              { v: "all", label: "All" },
+              { v: "introduced", label: t("scopeIntroduced") },
+              { v: "all", label: t("scopeAll") },
             ] as { v: Scope; label: string }[]
           ).map((o) => (
             <button
@@ -126,13 +133,13 @@ export function VocabularyPractice() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         <label className="flex items-center gap-2">
-          Book
+          {t("bookLabel")}
           <select
             value={book}
             onChange={(e) => setBook(e.target.value)}
             className="rounded-md border border-input bg-background px-2 py-1 text-foreground"
           >
-            <option value="all">All books</option>
+            <option value="all">{t("allBooksOption")}</option>
             {bookIds.map((id) => (
               <option key={id} value={id}>
                 {all.find((w) => w.bookId === id)?.bookTitle ?? id}
@@ -145,9 +152,9 @@ export function VocabularyPractice() {
           onClick={() => setDirection((d) => (d === "jp-to-en" ? "en-to-jp" : "jp-to-en"))}
           className="rounded border border-input bg-background px-2 py-1 hover:text-foreground"
         >
-          {direction === "jp-to-en" ? "日本語 → English" : "English → 日本語"}
+          {direction === "jp-to-en" ? t("directionJpToEn") : t("directionEnToJp")}
         </button>
-        <span>{scoped.length} words</span>
+        <span>{t("wordsCount", { n: scoped.length })}</span>
       </div>
 
       <div className="mt-8">
@@ -155,11 +162,11 @@ export function VocabularyPractice() {
           <VocabQuiz pool={mistakeItems} direction={direction} />
         ) : scoped.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border bg-card/40 p-8 text-center text-sm text-muted-foreground">
-            No vocabulary in this filter yet. Finish a lesson in{" "}
+            {t("noVocabPrefix")}
             <Link to="/learn" className="text-foreground underline">
-              Learn
+              {t("noVocabLearnLink")}
             </Link>{" "}
-            or switch to "All".
+            {t("noVocabSuffix")}
           </div>
         ) : mode === "flashcards" ? (
           <FlashcardDeck cards={cards} />
@@ -172,6 +179,8 @@ export function VocabularyPractice() {
 }
 
 function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDirection }) {
+  const { language } = useTheme();
+  const t = useT(dict);
   const [round, setRound] = useState(0);
   const [typed, setTyped] = useState("");
   // The verdict for this round. It's only written to the mistakes list when
@@ -219,18 +228,18 @@ function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDi
   if (!current) {
     return (
       <div className="rounded-lg border border-dashed border-border bg-card/40 p-8 text-center text-sm text-muted-foreground">
-        No mistakes to review — nice work!
+        {t("noMistakes")}
       </div>
     );
   }
 
   const jpFace = current.kanji || current.kana;
   const prompt = direction === "jp-to-en" ? jpFace : current.english;
-  const accepted = vocabAnswers(current, direction);
+  const accepted = vocabAnswers(current, direction, language);
 
   const check = () => {
     if (answered || !typed.trim()) return;
-    const ok = accepted.some((a) => isLenientlyCorrect(typed, a));
+    const ok = accepted.some((a) => isLenientlyCorrect(typed, a, language));
     setAnswered({ ok });
     setScore((s) => ({ right: s.right + (ok ? 1 : 0), total: s.total + 1 }));
   };
@@ -245,7 +254,7 @@ function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDi
     <div className="space-y-4">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span className="flex items-center gap-2">
-          Score {score.right} / {score.total}
+          {t("scoreLabel", { right: score.right, total: score.total })}
           <ReportButton
             sectionType="practice_vocabulary_quiz"
             itemType="vocabulary_word"
@@ -260,7 +269,7 @@ function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDi
             }}
           />
         </span>
-        {touch ? null : <span>Enter to check, Enter again for the next word</span>}
+        {touch ? null : <span>{t("enterToCheck")}</span>}
       </div>
       <div className="rounded-2xl border border-border bg-card shadow-sheet p-10 text-center">
         <div
@@ -288,7 +297,11 @@ function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDi
           onChange={(e) => setTyped(e.target.value)}
           readOnly={!!answered}
           autoFocus
-          placeholder={direction === "jp-to-en" ? "English meaning" : "Japanese (kana or romaji)"}
+          placeholder={
+            direction === "jp-to-en"
+              ? t("placeholderEnglishMeaning")
+              : t("placeholderJapanese")
+          }
           className="jp min-w-0 flex-1 basis-40 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent read-only:opacity-70"
         />
         <button
@@ -296,7 +309,7 @@ function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDi
           disabled={!!answered}
           className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
         >
-          Check
+          {t("checkButton")}
         </button>
       </form>
       {answered ? (
@@ -306,9 +319,9 @@ function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDi
           >
             {answered.ok
               ? answered.flipped
-                ? "✓ Counted as correct"
-                : "✓ Correct"
-              : "✗ Incorrect"}
+                ? t("correctFlipped")
+                : t("correct")
+              : t("incorrect")}
           </span>
           <span className="text-muted-foreground"> · </span>
           <span className="jp text-foreground">{jpFace}</span>
@@ -326,7 +339,7 @@ function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDi
                 onClick={markRight}
                 className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
               >
-                Actually, I got it right
+                {t("actuallyRight")}
               </button>
             ) : (
               <span />
@@ -336,7 +349,7 @@ function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDi
               onClick={next}
               className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
             >
-              Next →
+              {t("nextWord")}
             </button>
           </div>
         </div>

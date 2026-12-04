@@ -3,6 +3,9 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 import { useState, type ReactNode } from "react";
 import type { VocabWord } from "@/content/schema";
 import { FlashcardDeck, type DeckCard } from "./Flashcards";
+import { t, useT } from "@/lib/i18n";
+import { vocabulary as dict } from "@/lib/i18n/vocabulary";
+import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/languages";
 
 /** The kana under the word, unless the hiragana already sits above its kanji (Settings). */
 function KanaBelow({ kana }: { kana: string }) {
@@ -17,6 +20,7 @@ export function vocabCards(
   direction: VocabDirection,
   footer?: (w: VocabWord, i: number) => { left?: ReactNode; right?: ReactNode },
   report?: (w: VocabWord, i: number) => ReactNode,
+  lang: LanguageCode = DEFAULT_LANGUAGE,
 ): DeckCard[] {
   return words.map((w, i) => {
     const face = w.kanji || w.kana;
@@ -36,8 +40,8 @@ export function vocabCards(
       sub: <span>{w.english}</span>,
       footerLeft: f?.left,
       footerRight: f?.right,
-      frontLabel: `Card showing ${face}. Activate to reveal the reading and meaning.`,
-      backLabel: `Card showing ${w.romaji}, ${w.english}. Activate to hide the answer.`,
+      frontLabel: t(dict, lang, "jpFrontLabel", { face }),
+      backLabel: t(dict, lang, "jpBackLabel", { romaji: w.romaji, english: w.english }),
     };
     if (direction === "jp-to-en") return jpFront;
     return {
@@ -49,14 +53,16 @@ export function vocabCards(
         </span>
       ),
       sub: <span>{w.romaji}</span>,
-      frontLabel: `Card showing ${w.english}. Activate to reveal the Japanese.`,
-      backLabel: `Card showing ${face}, ${w.romaji}. Activate to hide the answer.`,
+      frontLabel: t(dict, lang, "enFrontLabel", { english: w.english }),
+      backLabel: t(dict, lang, "enBackLabel", { face, romaji: w.romaji }),
     };
   });
 }
 
 /** Inline per-lesson vocabulary flashcards, shown under a vocabulary table. */
 export function VocabFlashcards({ words, label }: { words: VocabWord[]; label?: string }) {
+  const { language } = useTheme();
+  const t = useT(dict);
   const [open, setOpen] = useState(false);
   const [direction, setDirection] = useState<VocabDirection>("jp-to-en");
 
@@ -66,8 +72,8 @@ export function VocabFlashcards({ words, label }: { words: VocabWord[]; label?: 
     <div className="mt-3 rounded-lg border border-border bg-background/50 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-xs uppercase tracking-widest text-muted-foreground">
-          Flashcards{label ? ` · ${label}` : ""}{" "}
-          <span className="text-muted-foreground">({words.length})</span>
+          {t("flashcardsLabel")}
+          {label ? ` · ${label}` : ""} <span className="text-muted-foreground">({words.length})</span>
         </div>
         <div className="flex items-center gap-2">
           {open ? (
@@ -76,7 +82,7 @@ export function VocabFlashcards({ words, label }: { words: VocabWord[]; label?: 
               onClick={() => setDirection((d) => (d === "jp-to-en" ? "en-to-jp" : "jp-to-en"))}
               className="rounded border border-input bg-background px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
             >
-              {direction === "jp-to-en" ? "日本語 → English" : "English → 日本語"}
+              {direction === "jp-to-en" ? t("directionJpToEn") : t("directionEnToJp")}
             </button>
           ) : null}
           <button
@@ -84,13 +90,13 @@ export function VocabFlashcards({ words, label }: { words: VocabWord[]; label?: 
             onClick={() => setOpen((o) => !o)}
             className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
           >
-            {open ? "Hide" : "Practice these words"}
+            {open ? t("hide") : t("practiceWords")}
           </button>
         </div>
       </div>
       {open ? (
         <div className="mt-4">
-          <FlashcardDeck cards={vocabCards(words, direction)} compact />
+          <FlashcardDeck cards={vocabCards(words, direction, undefined, undefined, language)} compact />
         </div>
       ) : null}
     </div>
