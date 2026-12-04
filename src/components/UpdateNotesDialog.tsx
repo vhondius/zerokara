@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { CHANGELOG, newestChangelogId, type ChangelogEntry } from "@/lib/changelog";
 import { getLastSeenChangelogId, setLastSeenChangelogId } from "@/lib/update-log";
+import { useT } from "@/lib/i18n";
+import { updateDialogs as dict } from "@/lib/i18n/update-dialogs";
 
 /**
  * Shows changelog entries the user hasn't seen yet, once per app load, after
@@ -9,6 +11,7 @@ import { getLastSeenChangelogId, setLastSeenChangelogId } from "@/lib/update-log
  * against then, so it just silently records the current changelog id).
  */
 export function UpdateNotesDialog() {
+  const t = useT(dict);
   const [mounted, setMounted] = useState(false);
   const [unseen, setUnseen] = useState<ChangelogEntry[]>([]);
   const [open, setOpen] = useState(false);
@@ -48,7 +51,7 @@ export function UpdateNotesDialog() {
       className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/40 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="What's new"
+      aria-label={t("whatsNewAria")}
       onClick={close}
     >
       <div
@@ -56,11 +59,11 @@ export function UpdateNotesDialog() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-start justify-between gap-4">
-          <h2 className="font-display text-lg text-foreground">What's new</h2>
+          <h2 className="font-display text-lg text-foreground">{t("whatsNewTitle")}</h2>
           <button
             type="button"
             onClick={close}
-            aria-label="Close"
+            aria-label={t("closeAria")}
             className="rounded-md px-2 py-1 text-muted-foreground hover:text-foreground"
           >
             ✕
@@ -86,7 +89,7 @@ export function UpdateNotesDialog() {
             onClick={close}
             className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            Got it
+            {t("gotIt")}
           </button>
         </div>
       </div>

@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ApkInstaller, checkForUpdate, type AvailableUpdate } from "@/lib/update-check";
+import { useT } from "@/lib/i18n";
+import { updateDialogs as dict } from "@/lib/i18n/update-dialogs";
 
 /**
  * On app open (native only), offers to download and install a newer GitHub
  * release. "Later" just closes it; it asks again on the next launch.
  */
 export function AppUpdateDialog() {
+  const t = useT(dict);
   const [update, setUpdate] = useState<AvailableUpdate | null>(null);
   const [status, setStatus] = useState<"idle" | "downloading" | "error">("idle");
   const [error, setError] = useState("");
@@ -47,7 +50,7 @@ export function AppUpdateDialog() {
       className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/40 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Update available"
+      aria-label={t("updateAvailableAria")}
       onClick={busy ? undefined : close}
     >
       <div
@@ -55,7 +58,7 @@ export function AppUpdateDialog() {
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="mb-3 font-display text-lg text-foreground">
-          Update available — v{update.version}
+          {t("updateAvailableTitle", { version: update.version })}
         </h2>
 
         {update.notes ? (
@@ -63,12 +66,10 @@ export function AppUpdateDialog() {
         ) : null}
 
         {busy ? (
-          <p className="mt-3 text-sm text-muted-foreground">
-            Downloading… the installer opens when it's done.
-          </p>
+          <p className="mt-3 text-sm text-muted-foreground">{t("downloadingNote")}</p>
         ) : null}
         {status === "error" ? (
-          <p className="mt-3 text-sm text-destructive">Couldn't update: {error}</p>
+          <p className="mt-3 text-sm text-destructive">{t("couldntUpdate", { error })}</p>
         ) : null}
 
         <div className="mt-4 flex justify-end gap-2">
@@ -78,7 +79,7 @@ export function AppUpdateDialog() {
             disabled={busy}
             className="rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground disabled:opacity-50"
           >
-            Later
+            {t("laterButton")}
           </button>
           <button
             type="button"
@@ -86,7 +87,7 @@ export function AppUpdateDialog() {
             disabled={busy}
             className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
-            {status === "error" ? "Try again" : "Download & install"}
+            {status === "error" ? t("tryAgainButton") : t("downloadInstallButton")}
           </button>
         </div>
       </div>

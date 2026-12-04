@@ -3,6 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { jfz1Phrases } from "@/content/reference/schema";
 import { ColorScope } from "@/components/theme/ColorScope";
 import { SECTION_COLORS } from "@/lib/theme-colors";
+import { useT } from "@/lib/i18n";
+import { reference as dict } from "@/lib/i18n/reference";
 
 export const Route = createFileRoute("/reference/phrases")({
   head: () => ({
@@ -26,15 +28,13 @@ export const Route = createFileRoute("/reference/phrases")({
 });
 
 function PhrasesPageInner() {
+  const t = useT(dict);
   return (
     <div className="mx-auto max-w-4xl px-6 py-10">
       <header className="mb-10">
-        <p className="text-sm uppercase tracking-wide text-muted-foreground">Reference</p>
-        <h1 className="mt-2 font-display text-4xl text-foreground">Everyday Phrases</h1>
-        <p className="mt-3 text-muted-foreground">
-          A lookup list of common Japanese phrases, grouped by situation. Not part of the lesson
-          path — just here when you need to grab a phrase.
-        </p>
+        <p className="text-sm uppercase tracking-wide text-muted-foreground">{t("eyebrow")}</p>
+        <h1 className="mt-2 font-display text-4xl text-foreground">{t("title")}</h1>
+        <p className="mt-3 text-muted-foreground">{t("desc")}</p>
       </header>
 
       {jfz1Phrases.reference_sections.map((section) => (
