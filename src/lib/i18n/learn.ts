@@ -29,6 +29,16 @@ export const learn: AreaDict = {
     closeButton: "Close",
     testOutOf: (v) => `Test out of ${v.title}`,
     continueBook: (v) => `Continue ${v.title}`,
+    courseOverviewBack: "← Course overview",
+    completeLabel: "Complete",
+    passBookTestBeforeMovingOn: (v) =>
+      `Pass ${v.prevTitle}'s book test before moving on to ${v.title}.`,
+    noSectionsYet: "This unit has no sections yet.",
+    notFinishedUnit: "You haven't finished this unit yet",
+    bookTestNav: "Book test →",
+    unitNotFoundTitle: "Unit not found",
+    unitNotFoundDesc: "That book or unit isn't in the content registry.",
+    backToCourse: "Back to the course",
   },
   nl: {
     pickingUpWhereLeftOff: "Je oppakken waar je was gebleven…",
@@ -58,5 +68,15 @@ export const learn: AreaDict = {
     closeButton: "Sluiten",
     testOutOf: (v) => `Doe de test van ${v.title}`,
     continueBook: (v) => `Verder met ${v.title}`,
+    courseOverviewBack: "← Cursusoverzicht",
+    completeLabel: "Afgerond",
+    passBookTestBeforeMovingOn: (v) =>
+      `Slaag voor de boektest van ${v.prevTitle} voordat je verdergaat met ${v.title}.`,
+    noSectionsYet: "Deze eenheid heeft nog geen secties.",
+    notFinishedUnit: "Je hebt deze eenheid nog niet afgerond",
+    bookTestNav: "Boektest →",
+    unitNotFoundTitle: "Eenheid niet gevonden",
+    unitNotFoundDesc: "Dat boek of die eenheid staat niet in het inhoudsregister.",
+    backToCourse: "Terug naar de cursus",
   },
 };

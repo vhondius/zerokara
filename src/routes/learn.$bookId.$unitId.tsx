@@ -9,6 +9,8 @@ import { getUnitProgress, isBookTestPassed } from "@/lib/progress-store";
 import { ColorScope } from "@/components/theme/ColorScope";
 import { bookColor } from "@/lib/theme-colors";
 import { BookLockedDialog } from "@/components/learn/BookLockedDialog";
+import { useT } from "@/lib/i18n";
+import { learn as dict } from "@/lib/i18n/learn";
 
 export const Route = createFileRoute("/learn/$bookId/$unitId")({
   loader: ({ params }) => {
@@ -49,6 +51,7 @@ export const Route = createFileRoute("/learn/$bookId/$unitId")({
 });
 
 function UnitPage() {
+  const t = useT(dict);
   const { book, unit } = Route.useLoaderData();
   const chain = orderedUnits(book);
   const idx = chain.findIndex((u) => u.id === unit.id);
@@ -75,7 +78,7 @@ function UnitPage() {
             to="/learn/overview"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            ← Course overview
+            {t("courseOverviewBack")}
           </Link>
           <div className="mt-4 flex items-center gap-3">
             <div className="text-xs uppercase tracking-widest text-muted-foreground">
@@ -84,7 +87,7 @@ function UnitPage() {
 
             {currentComplete ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-foreground">
-                <Check aria-hidden className="size-3" /> Complete
+                <Check aria-hidden className="size-3" /> {t("completeLabel")}
               </span>
             ) : null}
           </div>
@@ -93,14 +96,16 @@ function UnitPage() {
           <div className="mt-10">
             {locked ? (
               <div className="rounded-xl border border-dashed border-border bg-card/40 p-8 text-center text-muted-foreground">
-                <p className="font-display text-lg text-foreground">{book.title} is locked</p>
+                <p className="font-display text-lg text-foreground">
+                  {t("bookIsLocked", { title: book.title })}
+                </p>
                 <p className="mt-2 text-sm">
-                  Pass {prevBook!.title}'s book test before moving on to {book.title}.
+                  {t("passBookTestBeforeMovingOn", { prevTitle: prevBook!.title, title: book.title })}
                 </p>
               </div>
             ) : unit.sections.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border bg-card/40 p-8 text-center text-muted-foreground">
-                This unit has no sections yet.
+                {t("noSectionsYet")}
               </div>
             ) : (
               <LessonViewer bookId={book.id} unit={unit} />
@@ -129,7 +134,7 @@ function UnitPage() {
                       ? "text-muted-foreground hover:text-foreground"
                       : "font-medium text-foreground underline-offset-4 hover:underline"
                   }
-                  title={nextIsAhead ? "You haven't finished this unit yet" : undefined}
+                  title={nextIsAhead ? t("notFinishedUnit") : undefined}
                 >
                   {next.label} →
                 </Link>
@@ -139,7 +144,7 @@ function UnitPage() {
                   params={{ bookId: book.id }}
                   className="font-medium text-foreground underline-offset-4 hover:underline"
                 >
-                  Book test →
+                  {t("bookTestNav")}
                 </Link>
               )}
             </nav>
@@ -155,12 +160,13 @@ function UnitPage() {
 }
 
 function UnitNotFound() {
+  const t = useT(dict);
   return (
     <div className="mx-auto max-w-2xl px-6 py-24 text-center">
-      <h1 className="font-display text-3xl text-foreground">Unit not found</h1>
-      <p className="mt-2 text-muted-foreground">That book or unit isn't in the content registry.</p>
+      <h1 className="font-display text-3xl text-foreground">{t("unitNotFoundTitle")}</h1>
+      <p className="mt-2 text-muted-foreground">{t("unitNotFoundDesc")}</p>
       <Link to="/learn" className="mt-6 inline-block text-accent hover:underline">
-        Back to the course
+        {t("backToCourse")}
       </Link>
     </div>
   );
