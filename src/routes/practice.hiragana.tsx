@@ -4,6 +4,9 @@ import { HiraganaPractice } from "@/components/practice/HiraganaPractice";
 import { ColorScope } from "@/components/theme/ColorScope";
 import { SECTION_COLORS } from "@/lib/theme-colors";
 
+import { useT } from "@/lib/i18n";
+import { practice as dict } from "@/lib/i18n/practice";
+
 export const Route = createFileRoute("/practice/hiragana")({
   validateSearch: (search: Record<string, unknown>): { chars?: string } => ({
     chars: typeof search.chars === "string" ? search.chars : undefined,
@@ -30,6 +33,7 @@ export const Route = createFileRoute("/practice/hiragana")({
 });
 
 function HiraganaRoute() {
+  const t = useT(dict);
   // Client-only render: flashcard shuffle + stroke tracer both need the DOM,
   // and reading completed units from localStorage would hydration-mismatch.
   const [mounted, setMounted] = useState(false);
@@ -38,7 +42,7 @@ function HiraganaRoute() {
   if (!mounted) {
     return (
       <div className="mx-auto max-w-3xl px-6 py-12 text-sm text-muted-foreground">
-        Loading practice…
+        {t("loading")}
       </div>
     );
   }

@@ -2,6 +2,8 @@ import { Furigana } from "@/components/Furigana";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ColorBlock } from "@/components/theme/ColorScope";
 import { SECTION_COLORS } from "@/lib/theme-colors";
+import { useT } from "@/lib/i18n";
+import { practice as dict } from "@/lib/i18n/practice";
 
 export const Route = createFileRoute("/practice/")({
   head: () => ({
@@ -26,41 +28,40 @@ export const Route = createFileRoute("/practice/")({
 const scripts = [
   {
     to: "/practice/hiragana" as const,
-    label: "Hiragana",
+    labelKey: "hiraganaLabel",
     jp: "ひらがな",
-    note: "Flashcards, quizzes, and stroke tracing for every hiragana introduced across the course.",
+    noteKey: "hiraganaNote",
     ready: true,
   },
   {
     to: "/practice/katakana" as const,
-    label: "Katakana",
+    labelKey: "katakanaLabel",
     jp: "カタカナ",
-    note: "Flashcards, quizzes, and stroke tracing for every katakana introduced across the course.",
+    noteKey: "katakanaNote",
     ready: true,
   },
   {
     to: "/practice/kanji" as const,
-    label: "Kanji",
+    labelKey: "kanjiLabel",
     jp: "漢字",
-    note: "Meaning, on'yomi and kun'yomi flashcards, quizzes, and stroke tracing for every kanji taught in the Kanji Lessons.",
+    noteKey: "kanjiNote",
     ready: true,
   },
   {
     to: "/practice/vocabulary" as const,
-    label: "Vocabulary",
+    labelKey: "vocabularyLabel",
     jp: "単語",
-    note: "Flashcards and typed quizzes over every vocabulary word taught across the course, filterable by book or by what you've studied.",
+    noteKey: "vocabularyNote",
     ready: true,
   },
-];
+] as const;
 
 function PracticeIndex() {
+  const t = useT(dict);
   return (
     <div className="mx-auto max-w-4xl px-6 py-12">
-      <h1 className="font-display text-4xl text-foreground">Practice</h1>
-      <p className="mt-2 text-muted-foreground">
-        Drills that work independently of the course path.
-      </p>
+      <h1 className="font-display text-4xl text-foreground">{t("title")}</h1>
+      <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
 
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         {scripts.map((s) => (
@@ -82,19 +83,21 @@ function PracticeIndex() {
                 <Furigana text={s.jp} />
               </div>
               <div className="mt-3 flex items-center gap-2">
-                <span className="font-display text-xl text-foreground">{s.label}</span>
+                <span className="font-display text-xl text-foreground">{t(s.labelKey)}</span>
                 {!s.ready ? (
                   <span className="rounded-full bg-muted px-2 py-0.5 text-[0.65rem] uppercase tracking-wide text-muted-foreground">
-                    Later
+                    {t("later")}
                   </span>
                 ) : null}
               </div>
-              <p className="mt-2 text-sm text-muted-foreground">{s.note}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{t(s.noteKey)}</p>
             </Link>
           </ColorBlock>
         ))}
       </div>
 
+      {/* Legal/license attribution — left English-only by design, same as SEO
+          metadata, to avoid any risk of mistranslating license terms. */}
       <section className="mt-16 border-t border-border pt-6 text-xs text-muted-foreground">
         <p className="font-medium text-foreground">Credits</p>
         <p className="mt-2 max-w-2xl">

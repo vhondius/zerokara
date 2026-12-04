@@ -4,6 +4,9 @@ import { VocabularyPractice } from "@/components/practice/VocabularyPractice";
 import { ColorScope } from "@/components/theme/ColorScope";
 import { SECTION_COLORS } from "@/lib/theme-colors";
 
+import { useT } from "@/lib/i18n";
+import { practice as dict } from "@/lib/i18n/practice";
+
 export const Route = createFileRoute("/practice/vocabulary")({
   head: () => ({
     meta: [
@@ -26,12 +29,13 @@ export const Route = createFileRoute("/practice/vocabulary")({
 });
 
 function VocabularyRoute() {
+  const t = useT(dict);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) {
     return (
       <div className="mx-auto max-w-3xl px-6 py-12 text-sm text-muted-foreground">
-        Loading practice…
+        {t("loading")}
       </div>
     );
   }

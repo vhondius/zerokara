@@ -6,6 +6,9 @@ import { SECTION_COLORS } from "@/lib/theme-colors";
 import { PracticeEmptyState } from "@/components/practice/PracticeEmptyState";
 import { allKatakana } from "@/lib/kana-index";
 
+import { useT } from "@/lib/i18n";
+import { practice as dict } from "@/lib/i18n/practice";
+
 export const Route = createFileRoute("/practice/katakana")({
   validateSearch: (search: Record<string, unknown>): { chars?: string } => ({
     chars: typeof search.chars === "string" ? search.chars : undefined,
@@ -32,6 +35,7 @@ export const Route = createFileRoute("/practice/katakana")({
 });
 
 function KatakanaRoute() {
+  const t = useT(dict);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const hasContent = useMemo(() => allKatakana().length > 0, []);
@@ -39,16 +43,16 @@ function KatakanaRoute() {
   if (!mounted) {
     return (
       <div className="mx-auto max-w-3xl px-6 py-12 text-sm text-muted-foreground">
-        Loading practice…
+        {t("loading")}
       </div>
     );
   }
   if (!hasContent) {
     return (
       <PracticeEmptyState
-        script="Katakana"
+        script={t("katakanaLabel")}
         jp="カタカナ"
-        note="Katakana hasn't been introduced yet in the seeded content."
+        note={t("katakanaNotIntroduced")}
       />
     );
   }

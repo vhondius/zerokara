@@ -4,6 +4,9 @@ import { KanjiPractice } from "@/components/practice/KanjiPractice";
 import { ColorScope } from "@/components/theme/ColorScope";
 import { SECTION_COLORS } from "@/lib/theme-colors";
 
+import { useT } from "@/lib/i18n";
+import { practice as dict } from "@/lib/i18n/practice";
+
 export const Route = createFileRoute("/practice/kanji")({
   head: () => ({
     meta: [
@@ -29,13 +32,14 @@ export const Route = createFileRoute("/practice/kanji")({
 });
 
 function KanjiRoute() {
+  const t = useT(dict);
   // Client-only: shuffle, stroke tracer, and localStorage progress reads.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) {
     return (
       <div className="mx-auto max-w-3xl px-6 py-12 text-sm text-muted-foreground">
-        Loading practice…
+        {t("loading")}
       </div>
     );
   }
