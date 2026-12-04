@@ -1,5 +1,7 @@
 import { books, orderedUnits } from "@/content/registry";
 import type { VocabWord } from "@/content/schema";
+import { pick } from "@/content/localize";
+import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/languages";
 
 export type VocabEntry = VocabWord & {
   theme: string;
@@ -20,6 +22,8 @@ export function allVocabulary(): VocabEntry[] {
         if (s.type !== "vocabulary_groups") continue;
         for (const g of s.data.groups) {
           for (const w of g.words) {
+            // Dedup identity, always keyed on English — never localize this:
+            // it's the cross-word identity key, not display text.
             const key = `${w.kana}|${w.english}`;
             if (seen.has(key)) continue;
             seen.add(key);
@@ -40,8 +44,17 @@ export function allVocabulary(): VocabEntry[] {
   return out;
 }
 
-/** Stable id for a word (vocabulary entries have no id field of their own). */
+/**
+ * Stable id for a word (vocabulary entries have no id field of their own).
+ * Always keyed on English — this is the SRS/identity key, never localize it,
+ * or rating/scheduling for the same word would fork across languages.
+ */
 export const vocabId = (w: { kana: string; english: string }) => `${w.kana}|${w.english}`;
+
+/** The word's gloss in the given language, falling back to English if not yet translated. */
+export function glossFor(w: { english: string; englishTranslations?: VocabWord["englishTranslations"] }, lang: LanguageCode): string {
+  return pick(w.english, w.englishTranslations, lang);
+}
 
 /**
  * The separate meanings inside a gloss: "foot; leg" → ["foot", "leg"],
@@ -87,16 +100,31 @@ function counted(word: VocabEntry): string[] {
 }
 
 let byGloss: Map<string, VocabEntry[]> | null = null;
+// English-anchored identity key — never localize: it's how synonym words
+// (開く and 開ける, both "to open") are found, independent of UI language.
 const glossKey = (english: string) => english.trim().toLowerCase();
 
 /**
- * Accepted answers for a vocab quiz question. Japanese → English accepts only
- * the meaning (a romaji reading isn't a translation). English → Japanese
+ * Accepted answers for a vocab quiz question. Japanese → <language> accepts
+ * only the meaning (a romaji reading isn't a translation). English → Japanese
  * accepts every word sharing the same English prompt (開く and 開ける are both
- * "to open"), in kana, kanji or romaji.
+ * "to open"), in kana, kanji or romaji — this direction's output is always
+ * Japanese script, so it's unaffected by the active language.
+ *
+ * English-specific answer-variant splitting (`glossAlternatives`/`counted`)
+ * only applies when grading against English; a non-English language gets its
+ * own equivalent once that language has real content to test it against
+ * (see DUTCH-PLAN.md Phase 7) — until then it accepts the plain gloss.
  */
-export function vocabAnswers(word: VocabEntry, direction: "jp-to-en" | "en-to-jp"): string[] {
-  if (direction === "jp-to-en") return [...glossAlternatives(word.english), ...counted(word)];
+export function vocabAnswers(
+  word: VocabEntry,
+  direction: "jp-to-en" | "en-to-jp",
+  lang: LanguageCode = DEFAULT_LANGUAGE,
+): string[] {
+  if (direction === "jp-to-en") {
+    if (lang !== "en") return [glossFor(word, lang)];
+    return [...glossAlternatives(word.english), ...counted(word)];
+  }
   if (!byGloss) {
     byGloss = new Map();
     for (const w of allVocabulary()) {

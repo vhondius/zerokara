@@ -1,5 +1,7 @@
 import { books, orderedUnits } from "@/content/registry";
 import type { KanaCharacter, Unit } from "@/content/schema";
+import { pick } from "@/content/localize";
+import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/languages";
 
 export type PracticeScript = "hiragana" | "katakana" | "kanji";
 
@@ -75,6 +77,7 @@ function collect(script: PracticeScript): KanaEntry[] {
         seen.set(k.char, {
           char: k.char,
           meaning: k.meaning,
+          meaningTranslations: k.meaningTranslations,
           onyomi: k.onyomi,
           kunyomi: k.kunyomi,
           stroke_count: k.stroke_count,
@@ -107,8 +110,8 @@ export function allKanji(): KanaEntry[] {
 }
 
 /** Front-of-card answer text: romaji for kana, meaning for kanji. */
-export function entryAnswer(entry: KanaEntry): string {
-  return entry.romaji ?? entry.meaning ?? "";
+export function entryAnswer(entry: KanaEntry, lang: LanguageCode = DEFAULT_LANGUAGE): string {
+  return entry.romaji ?? (entry.meaning ? pick(entry.meaning, entry.meaningTranslations, lang) : "");
 }
 
 /** Readings line for kanji cards, empty for kana. */

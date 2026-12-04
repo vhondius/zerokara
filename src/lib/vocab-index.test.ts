@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allVocabulary, glossAlternatives, vocabAnswers } from "./vocab-index";
+import { allVocabulary, glossAlternatives, glossFor, vocabAnswers } from "./vocab-index";
 import { isLenientlyCorrect } from "./grading";
 
 describe("vocab quiz answers (R12)", () => {
@@ -21,6 +21,17 @@ describe("vocab quiz answers (R12)", () => {
     expect(opens.length).toBeGreaterThan(1);
     const accepted = vocabAnswers(opens[0], "en-to-jp");
     for (const w of opens) expect(accepted.some((a) => isLenientlyCorrect(w.kana, a))).toBe(true);
+  });
+
+  it("falls back to the English gloss when no translation is filled in yet (glossFor)", () => {
+    const w = word("すずしい");
+    expect(glossFor(w, "en")).toBe(w.english);
+    expect(glossFor(w, "nl")).toBe(w.english); // no `englishTranslations.nl` on real content yet
+  });
+
+  it("falls back to the plain gloss for a non-English direction with no language-specific splitting yet", () => {
+    const w = word("すずしい");
+    expect(vocabAnswers(w, "jp-to-en", "nl")).toEqual([w.english]);
   });
 
   it("accepts a counter's number with what it counts", () => {
