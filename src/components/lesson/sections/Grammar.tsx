@@ -2,24 +2,32 @@ import { Furigana } from "@/components/Furigana";
 import type { Section, VerbTable } from "@/content/schema";
 import { ReportButton } from "../ReportButton";
 import { ExampleRow, SectionShell } from "./shared";
+import { useTheme } from "@/components/theme/ThemeProvider";
+import { t, useT } from "@/lib/i18n";
+import { lessonSections as dict } from "@/lib/i18n/lesson-sections";
+import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/languages";
 
 type Data = Extract<Section, { type: "grammar" }>;
 
 /**
  * form_name values are open-ended (books use different form sets), so map the
  * known Japanese stems to their kana names first, then title-case the rest.
+ * Only "potential" has an English label; the rest are Japanese grammar terms
+ * already in kana, kept as-is regardless of UI language.
  */
-const STEMS: [RegExp, string][] = [
-  [/^te_form/, "て-form"],
-  [/^teiru/, "ています"],
-  [/^tai/, "たい-form"],
-  [/^ta_form/, "た-form"],
-  [/^potential/, "Potential"],
-  [/^masu/, "ます-form"],
-];
+function stems(lang: LanguageCode): [RegExp, string][] {
+  return [
+    [/^te_form/, "て-form"],
+    [/^teiru/, "ています"],
+    [/^tai/, "たい-form"],
+    [/^ta_form/, "た-form"],
+    [/^potential/, t(dict, lang, "potentialForm")],
+    [/^masu/, "ます-form"],
+  ];
+}
 
-function humanForm(name: string): string {
-  for (const [re, label] of STEMS) {
+function humanForm(name: string, lang: LanguageCode = DEFAULT_LANGUAGE): string {
+  for (const [re, label] of stems(lang)) {
     if (re.test(name)) {
       const rest = name.replace(re, "").replace(/^_/, "");
       const suffix = rest.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -30,10 +38,11 @@ function humanForm(name: string): string {
 }
 
 export function Grammar({ section }: { section: Data }) {
+  const tr = useT(dict);
   const verbTables = section.data.verb_tables ?? [];
 
   return (
-    <SectionShell eyebrow="Grammar" title={section.title}>
+    <SectionShell eyebrow={tr("eyebrowGrammar")} title={section.title}>
       <div className="space-y-6">
         {section.data.points.map((p) => (
           <article key={p.id}>
@@ -70,7 +79,9 @@ export function Grammar({ section }: { section: Data }) {
 
       {verbTables.length > 0 ? (
         <div className="mt-8 space-y-6">
-          <h3 className="font-display text-lg text-foreground">Verb conjugations</h3>
+          <h3 className="font-display text-lg text-foreground">
+            {tr("verbConjugationsHeading")}
+          </h3>
           {verbTables.map((verb, i) => (
             <VerbTableCard key={`${verb.dictionary_form}-${i}`} verb={verb} />
           ))}
@@ -81,6 +92,7 @@ export function Grammar({ section }: { section: Data }) {
 }
 
 function VerbTableCard({ verb }: { verb: VerbTable }) {
+  const { language } = useTheme();
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex flex-wrap items-baseline gap-2 border-b border-border bg-muted/40 px-4 py-3">
@@ -108,7 +120,7 @@ function VerbTableCard({ verb }: { verb: VerbTable }) {
       <ul className="divide-y divide-border">
         {verb.conjugations.map((f) => (
           <li key={f.form_name} className="px-4 py-2.5">
-            <p className="text-xs text-muted-foreground">{humanForm(f.form_name)}</p>
+            <p className="text-xs text-muted-foreground">{humanForm(f.form_name, language)}</p>
             <div className="mt-0.5 grid grid-cols-2 items-baseline gap-x-4">
               <span className="jp min-w-0 text-base text-foreground">
                 <Furigana text={f.kana} />

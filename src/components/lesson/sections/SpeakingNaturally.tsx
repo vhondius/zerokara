@@ -2,12 +2,15 @@ import { Furigana } from "@/components/Furigana";
 import type { Section } from "@/content/schema";
 import { ReportButton } from "../ReportButton";
 import { SectionShell } from "./shared";
+import { useT } from "@/lib/i18n";
+import { lessonSections as dict } from "@/lib/i18n/lesson-sections";
 
 type Data = Extract<Section, { type: "speaking_naturally" }>;
 
 export function SpeakingNaturally({ section }: { section: Data }) {
+  const t = useT(dict);
   return (
-    <SectionShell eyebrow="Speaking naturally" title={section.title}>
+    <SectionShell eyebrow={t("eyebrowSpeaking")} title={section.title}>
       <div className="space-y-4">
         {section.data.notes.map((n) => (
           <article key={n.id}>

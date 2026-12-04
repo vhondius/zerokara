@@ -4,15 +4,18 @@ import type { Section } from "@/content/schema";
 import { ReportButton } from "../ReportButton";
 import { SectionShell } from "./shared";
 import { ExampleWords } from "../ExampleWords";
+import { useT } from "@/lib/i18n";
+import { lessonSections as dict } from "@/lib/i18n/lesson-sections";
 
 type Data = Extract<Section, { type: "kana_intro" }>;
 
 const scriptLabel = { hiragana: "Hiragana", katakana: "Katakana", kanji: "Kanji" } as const;
 
 export function KanaIntro({ section }: { section: Data }) {
+  const t = useT(dict);
   const script = section.data.script;
   const isKanji = script === "kanji";
-  const eyebrow = `New ${scriptLabel[script]}`;
+  const eyebrow = t("newScript", { script: scriptLabel[script] });
 
   return (
     <SectionShell eyebrow={eyebrow} title={section.title}>
@@ -46,7 +49,7 @@ export function KanaIntro({ section }: { section: Data }) {
                 <div className="text-sm font-medium text-foreground">{c.romaji}</div>
               )}
               <div className="text-xs text-muted-foreground">
-                {c.stroke_count} stroke{c.stroke_count === 1 ? "" : "s"}
+                {t("strokeCountLabel", { n: c.stroke_count })}
               </div>
               {isKanji ? <ExampleWords words={c.example_words ?? []} /> : null}
             </div>
@@ -67,7 +70,7 @@ export function KanaIntro({ section }: { section: Data }) {
           className="mt-3 inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <PenLine aria-hidden className="size-4" />
-          Practice strokes for these {section.data.characters.length} characters
+          {t("practiceStrokesFor", { n: section.data.characters.length })}
         </Link>
       ) : null}
     </SectionShell>

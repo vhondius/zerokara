@@ -2,12 +2,15 @@ import { Furigana } from "@/components/Furigana";
 import type { Section } from "@/content/schema";
 import { ReportButton } from "../ReportButton";
 import { SectionShell } from "./shared";
+import { useT } from "@/lib/i18n";
+import { lessonSections as dict } from "@/lib/i18n/lesson-sections";
 
 type Data = Extract<Section, { type: "writing_points" }>;
 
 export function WritingPoints({ section }: { section: Data }) {
+  const t = useT(dict);
   return (
-    <SectionShell eyebrow="Writing points" title={section.title}>
+    <SectionShell eyebrow={t("eyebrowWritingPoints")} title={section.title}>
       <div className="space-y-4">
         {section.data.notes.map((n) => (
           <article key={n.id}>

@@ -2,13 +2,16 @@ import { Furigana } from "@/components/Furigana";
 import type { Section } from "@/content/schema";
 import { ReportButton } from "../ReportButton";
 import { ExampleRow, Prose, SectionShell } from "./shared";
+import { useT } from "@/lib/i18n";
+import { lessonSections as dict } from "@/lib/i18n/lesson-sections";
 
 type Data = Extract<Section, { type: "word_usage" }>;
 
 export function WordUsage({ section }: { section: Data }) {
+  const t = useT(dict);
   const { body, examples, notes } = section.data;
   return (
-    <SectionShell eyebrow="Word usage" title={section.title}>
+    <SectionShell eyebrow={t("eyebrowWordUsage")} title={section.title}>
       {body ? <Prose>{body}</Prose> : null}
       {notes.length > 0 ? (
         <div className="space-y-4">

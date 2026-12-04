@@ -3,27 +3,28 @@ import { useMemo, useState } from "react";
 import type { Section } from "@/content/schema";
 import { ReportButton } from "../ReportButton";
 import { SectionShell } from "./shared";
+import { useT } from "@/lib/i18n";
+import { lessonSections as dict } from "@/lib/i18n/lesson-sections";
 
 type Data = Extract<Section, { type: "sentence_building" }>;
 
 export function SentenceBuilding({ section }: { section: Data }) {
+  const t = useT(dict);
   return (
     <SectionShell
-      eyebrow="Sentence building"
+      eyebrow={t("eyebrowSentenceBuilding")}
       title={section.title}
       action={
         <ReportButton
           sectionType="sentence_building"
           itemType="prompt_list"
           itemId={section.title ?? "sentence_building"}
-          label={section.title ?? "Sentence building"}
+          label={section.title ?? t("eyebrowSentenceBuilding")}
           snapshot={section.data}
         />
       }
     >
-      <p className="mb-3 text-sm text-muted-foreground">
-        Tap the words in the right order to build each sentence.
-      </p>
+      <p className="mb-3 text-sm text-muted-foreground">{t("tapWordsInstructions")}</p>
       <ol className="space-y-3">
         {section.data.prompts.map((p, i) =>
           p.includes(" / ") ? (
@@ -55,6 +56,7 @@ function scramble(words: string[]): number[] {
 
 /** One sentence: tap tiles into order, check, retry; the answer shows after two misses. */
 function WordOrder({ words }: { words: string[] }) {
+  const t = useT(dict);
   const order = useMemo(() => scramble(words), [words]);
   const [picked, setPicked] = useState<number[]>([]);
   const [verdict, setVerdict] = useState<null | "right" | "wrong">(null);
@@ -84,10 +86,10 @@ function WordOrder({ words }: { words: string[] }) {
               ? "border-destructive/60"
               : "border-border"
         }`}
-        aria-label="Your sentence"
+        aria-label={t("yourSentenceAria")}
       >
         {picked.length === 0 ? (
-          <span className="text-sm text-muted-foreground">Tap the words below…</span>
+          <span className="text-sm text-muted-foreground">{t("tapWordsBelow")}</span>
         ) : (
           picked.map((i, pos) => (
             <button
@@ -130,7 +132,7 @@ function WordOrder({ words }: { words: string[] }) {
           disabled={!complete || verdict === "right"}
           className="rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
         >
-          Check
+          {t("checkButton")}
         </button>
         {picked.length > 0 && verdict !== "right" ? (
           <button
@@ -138,17 +140,19 @@ function WordOrder({ words }: { words: string[] }) {
             onClick={reset}
             className="text-muted-foreground hover:text-foreground"
           >
-            Reset
+            {t("resetButton")}
           </button>
         ) : null}
         {verdict === "right" ? (
-          <span className="text-emerald-700 dark:text-emerald-400">✓ Correct</span>
+          <span className="text-emerald-700 dark:text-emerald-400">{t("correctMark")}</span>
         ) : verdict === "wrong" ? (
-          <span className="text-destructive">✗ Not quite — try another order</span>
+          <span className="text-destructive">{t("notQuiteTryAnother")}</span>
         ) : null}
       </div>
       {misses >= 2 && verdict !== "right" ? (
-        <p className="jp mt-2 text-sm text-muted-foreground">Answer: {words.join(" ")}</p>
+        <p className="jp mt-2 text-sm text-muted-foreground">
+          {t("answerPrefix", { answer: words.join(" ") })}
+        </p>
       ) : null}
     </li>
   );
