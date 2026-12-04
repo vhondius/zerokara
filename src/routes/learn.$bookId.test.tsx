@@ -16,6 +16,8 @@ import { useCompletedUnits } from "@/hooks/use-completed-units";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { ColorScope } from "@/components/theme/ColorScope";
 import { bookColor } from "@/lib/theme-colors";
+import { useT } from "@/lib/i18n";
+import { bookTest as dict } from "@/lib/i18n/book-test";
 
 export const Route = createFileRoute("/learn/$bookId/test")({
   loader: ({ params }) => {
@@ -42,15 +44,20 @@ export const Route = createFileRoute("/learn/$bookId/test")({
     };
   },
   component: BookTestPage,
-  notFoundComponent: () => (
+  notFoundComponent: BookNotFound,
+});
+
+function BookNotFound() {
+  const t = useT(dict);
+  return (
     <div className="mx-auto max-w-2xl px-6 py-24 text-center">
-      <h1 className="font-display text-3xl text-foreground">Book not found</h1>
+      <h1 className="font-display text-3xl text-foreground">{t("bookNotFound")}</h1>
       <Link to="/learn/overview" className="mt-6 inline-block text-accent hover:underline">
-        Back to the course
+        {t("backToCourse")}
       </Link>
     </div>
-  ),
-});
+  );
+}
 
 const SAMPLE_RATE = 0.15;
 const PASS_MARK = 0.75;
@@ -78,6 +85,7 @@ function shuffledIndices(n: number): number[] {
 }
 
 function BookTestPage() {
+  const t = useT(dict);
   const { book } = Route.useLoaderData();
   const hydrated = useHydrated();
   const completed = useCompletedUnits();
@@ -108,21 +116,19 @@ function BookTestPage() {
           to="/learn/overview"
           className="text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          ← Course overview
+          {t("courseOverviewBack")}
         </Link>
         <div className="mt-4 text-xs uppercase tracking-widest text-muted-foreground">
-          Book test
+          {t("bookTestLabel")}
         </div>
         <h1 className="mt-1 font-display text-4xl text-foreground">{book.title}</h1>
 
         {!hydrated ? (
-          <p className="mt-8 text-sm text-muted-foreground">Checking your progress…</p>
+          <p className="mt-8 text-sm text-muted-foreground">{t("checkingProgress")}</p>
         ) : !open ? (
           <div className="mt-8 rounded-xl border border-dashed border-border bg-card/40 p-8">
-            <p className="font-display text-lg text-foreground">Test locked</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Pass the previous book's test first.
-            </p>
+            <p className="font-display text-lg text-foreground">{t("testLocked")}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("passPreviousBookTest")}</p>
           </div>
         ) : finishedBook || started || hasDraft ? (
           <TestRunner
@@ -133,24 +139,28 @@ function BookTestPage() {
           />
         ) : (
           <div className="mt-8 rounded-xl border border-dashed border-border bg-card/40 p-8">
-            <p className="font-display text-lg text-foreground">Test out of this book</p>
+            <p className="font-display text-lg text-foreground">{t("testOutOfBook")}</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              You haven't finished every unit yet ({units.length - remaining.length} of{" "}
-              {units.length} done). If you already know this material, you can take the test now:
-              passing it opens the next book. Your unit progress stays as it is.
+              {t("notFinishedEveryUnit", {
+                done: units.length - remaining.length,
+                total: units.length,
+              })}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              {questionCount} questions, sampled from every unit. Get{" "}
-              {Math.ceil(questionCount * PASS_MARK)} right ({PASS_MARK * 100}%) to pass.
+              {t("questionsSampled", {
+                count: questionCount,
+                needed: Math.ceil(questionCount * PASS_MARK),
+                pct: PASS_MARK * 100,
+              })}
             </p>
             <button
               type="button"
               onClick={() => setStarted(true)}
               className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
             >
-              Start the test
+              {t("startTestButton")}
             </button>
-            <p className="mt-6 text-sm text-muted-foreground">Or keep studying — units left:</p>
+            <p className="mt-6 text-sm text-muted-foreground">{t("orKeepStudying")}</p>
             <ul className="mt-2 space-y-1 text-sm">
               {remaining.slice(0, 8).map((u) => (
                 <li key={u.id}>
@@ -164,7 +174,9 @@ function BookTestPage() {
                 </li>
               ))}
               {remaining.length > 8 ? (
-                <li className="text-muted-foreground">and {remaining.length - 8} more</li>
+                <li className="text-muted-foreground">
+                  {t("andNMore", { n: remaining.length - 8 })}
+                </li>
               ) : null}
             </ul>
           </div>
@@ -197,6 +209,7 @@ function TestRunner({
   units: Unit[];
   onRetake: () => void;
 }) {
+  const tr = useT(dict);
   // Resume a saved attempt if there is one, so an accidental reload, back
   // swipe or Android killing the app doesn't lose the run.
   const [initial] = useState(() => {
@@ -233,7 +246,7 @@ function TestRunner({
   // A reload or app restart resumes from the saved draft instead.
   useBlocker({
     shouldBlockFn: () => {
-      const leave = window.confirm("Leave the test? This attempt will be discarded.");
+      const leave = window.confirm(tr("confirmLeaveTest"));
       if (leave) clearTestDraft(book);
       return !leave;
     },
@@ -272,11 +285,7 @@ function TestRunner({
   };
 
   if (items.length === 0) {
-    return (
-      <p className="mt-8 text-sm text-muted-foreground">
-        No testable exercises were found in this book.
-      </p>
-    );
+    return <p className="mt-8 text-sm text-muted-foreground">{tr("noTestableExercises")}</p>;
   }
 
   if (finished) {
@@ -292,18 +301,18 @@ function TestRunner({
                   : "bg-destructive/15 text-destructive"
               }`}
             >
-              {passed ? "✓ Passed" : "✗ Not passed"}
+              {passed ? tr("passedBadge") : tr("notPassedBadge")}
             </span>
             <span className="text-sm text-muted-foreground">
-              {correct.length} / {items.length} questions
+              {tr("questionsCountLabel", { correct: correct.length, total: items.length })}
             </span>
           </div>
           <p className="mt-3 text-sm text-foreground">
             {passed
               ? nextBook
-                ? "Passed — this book is solid. The next book is open."
-                : "Passed — that was the last book."
-              : `Not passed yet: you needed ${needed} of ${items.length}. Review the lessons below and try again.`}
+                ? tr("passedNextBook")
+                : tr("passedLastBook")
+              : tr("notPassedYet", { needed, total: items.length })}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {passed && nextBook ? (
@@ -312,7 +321,7 @@ function TestRunner({
                 hash={`book-${nextBook.id}`}
                 className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               >
-                Go to {nextBook.title} →
+                {tr("goToNextBook", { title: nextBook.title })}
               </Link>
             ) : null}
             <button
@@ -324,13 +333,13 @@ function TestRunner({
                   : "rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               }
             >
-              Take the test again
+              {tr("takeTestAgain")}
             </button>
           </div>
           {review.length > 0 ? (
             <div className="mt-4">
               <p className="text-xs uppercase tracking-widest text-muted-foreground">
-                Review these lessons
+                {tr("reviewTheseLessons")}
               </p>
               <ul className="mt-2 space-y-1 text-sm">
                 {review.map(({ unit, count }) => (
@@ -342,7 +351,7 @@ function TestRunner({
                     >
                       {unit.label} — {unit.title}
                     </Link>
-                    <span className="text-muted-foreground"> · {count} missed</span>
+                    <span className="text-muted-foreground">{tr("missedCount", { n: count })}</span>
                   </li>
                 ))}
               </ul>
@@ -353,7 +362,7 @@ function TestRunner({
         {missed.length > 0 ? (
           <div>
             <p className="text-xs uppercase tracking-widest text-muted-foreground">
-              Review incorrect answers
+              {tr("reviewIncorrectAnswers")}
             </p>
             <ol className="mt-3 space-y-4">
               {missed.map((it) => (
@@ -392,20 +401,18 @@ function TestRunner({
     <div className="mt-8 space-y-6">
       <div className="rounded-lg border border-dashed border-border bg-card/40 px-4 py-3 text-sm text-muted-foreground">
         {initial.resumed && currentIndex === initial.index
-          ? `Resumed your saved attempt at question ${currentIndex + 1}. `
+          ? tr("resumedAttempt", { n: currentIndex + 1 })
           : ""}
-        {initial.stale && currentIndex === 0
-          ? "Your saved attempt was from before the lessons changed, so this is a fresh set of questions. "
-          : ""}
-        Your answers are saved as you go. Only leaving the test on purpose discards this attempt.
+        {initial.stale && currentIndex === 0 ? tr("staleAttempt") : ""}
+        {tr("answersSavedNote")}
       </div>
 
       <div className="rounded-xl border border-border bg-card shadow-sheet p-5 text-sm">
         <p className="text-foreground">
-          Question {currentIndex + 1} of {items.length}
+          {tr("questionOf", { current: currentIndex + 1, total: items.length })}
         </p>
         <p className="mt-1 text-muted-foreground">
-          Correct {correct.length} · Mistakes {mistakes} · Pass mark {needed} of {items.length}
+          {tr("correctMistakesPassMark", { correct: correct.length, mistakes, needed, total: items.length })}
         </p>
       </div>
 
@@ -444,7 +451,7 @@ function TestRunner({
             result={results[current.exercise.id]}
             onRecord={(answer, status) => record(current.exercise.id, answer, status)}
             locked
-            advanceLabel={isLast ? "Finish test" : "Next question"}
+            advanceLabel={isLast ? tr("finishTest") : tr("nextQuestion")}
             onAdvance={advance}
           />
         </div>
