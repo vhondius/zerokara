@@ -7,6 +7,9 @@ import { clearFaultLog, downloadFaultLog, getFaultLog, subscribeFaultLog } from 
 import { getAppVersion } from "@/lib/app-version";
 import { exportBackup, importBackup } from "@/lib/backup";
 import { CHANGELOG } from "@/lib/changelog";
+import { LANGUAGES } from "@/lib/languages";
+import { useT } from "@/lib/i18n";
+import { settings as dict } from "@/lib/i18n/settings";
 
 function Row({
   label,
@@ -158,7 +161,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     setReportButtons,
     furigana,
     setFurigana,
+    language,
+    setLanguage,
   } = useTheme();
+  const t = useT(dict);
 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleted, setDeleted] = useState(false);
@@ -195,7 +201,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     // follows, `requestNotificationPermission` (which times out and labels
     // each native call individually) resolved neither way — a hung native
     // callback, not a thrown error.
-    toast("Requesting notification permission…");
+    toast(t("remindersRequesting"));
     try {
       const ok = await requestNotificationPermission();
       setNotifications(ok);
@@ -204,7 +210,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       setNotifications(false);
       setPermissionDenied(true);
       toast.error(
-        `Notification permission request failed: ${err instanceof Error ? err.message : String(err)}`,
+        t("remindersPermissionError", {
+          message: err instanceof Error ? err.message : String(err),
+        }),
       );
     }
   };
@@ -214,7 +222,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/40 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Settings"
+      aria-label={t("dialogLabel")}
       onClick={onClose}
     >
       <div
@@ -222,26 +230,36 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="font-display text-lg text-foreground">Settings</h2>
+          <h2 className="font-display text-lg text-foreground">{t("title")}</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close settings"
+            aria-label={t("close")}
             className="rounded-md px-2 py-1 text-muted-foreground hover:text-foreground"
           >
             ✕
           </button>
         </div>
 
-        <Row label="Dark mode" hint="Sumi-ink palette for low light.">
-          <Toggle checked={dark} onChange={setDark} label="Toggle dark mode" />
+        <Row label={t("languageLabel")} hint={t("languageHint")}>
+          <div className="inline-flex items-center gap-1 rounded-md border border-border p-0.5">
+            {LANGUAGES.map((l) => (
+              <SegButton key={l.code} active={language === l.code} onClick={() => setLanguage(l.code)}>
+                {l.label}
+              </SegButton>
+            ))}
+          </div>
         </Row>
 
-        <Row label="Colour mode" hint="Tint each section with its book colour.">
-          <Toggle checked={color} onChange={setColor} label="Toggle colour mode" />
+        <Row label={t("darkModeLabel")} hint={t("darkModeHint")}>
+          <Toggle checked={dark} onChange={setDark} label={t("darkModeToggle")} />
         </Row>
 
-        <Row label="Text size">
+        <Row label={t("colorModeLabel")} hint={t("colorModeHint")}>
+          <Toggle checked={color} onChange={setColor} label={t("colorModeToggle")} />
+        </Row>
+
+        <Row label={t("textSizeLabel")}>
           <div className="inline-flex items-center gap-1 rounded-md border border-border p-0.5">
             {TEXT_SIZES.map((s) => (
               <SegButton key={s} active={textSize === s} onClick={() => setTextSize(s)}>
@@ -251,35 +269,32 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           </div>
         </Row>
 
-        <Row label="Hiragana above kanji" hint="Hidden on questions until you see the answer.">
-          <Toggle checked={furigana} onChange={setFurigana} label="Toggle hiragana above kanji" />
+        <Row label={t("furiganaLabel")} hint={t("furiganaHint")}>
+          <Toggle checked={furigana} onChange={setFurigana} label={t("furiganaToggle")} />
         </Row>
 
         <Row
-          label="Study reminders"
+          label={t("remindersLabel")}
           hint={
             !notificationsSupported()
-              ? "Notifications aren't supported on this device."
+              ? t("remindersUnsupported")
               : permissionDenied
-                ? "Permission denied — enable notifications for Zerokara in your device's app settings, then try the toggle again."
-                : "A nudge when you haven't studied."
+                ? t("remindersDenied")
+                : t("remindersHint")
           }
         >
           <Toggle
             checked={notifications}
             onChange={(v) => void onToggleNotifications(v)}
-            label="Toggle study reminders"
+            label={t("remindersToggle")}
           />
         </Row>
 
-        <Row
-          label="Reminder frequency"
-          hint={`Every ${notifyEveryDays} day${notifyEveryDays === 1 ? "" : "s"} — skipped on days you study.`}
-        >
+        <Row label={t("frequencyLabel")} hint={t("frequencyHint", { n: notifyEveryDays })}>
           <div className="inline-flex items-center gap-2">
             <button
               type="button"
-              aria-label="Decrease reminder frequency"
+              aria-label={t("frequencyDecrease")}
               onClick={() => setNotifyEveryDays(Math.max(1, notifyEveryDays - 1))}
               className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-sm text-foreground hover:bg-muted disabled:opacity-50"
               disabled={notifyEveryDays <= 1}
@@ -294,13 +309,13 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               inputMode="numeric"
               pattern="[0-9]*"
               value={notifyEveryDays}
-              aria-label="Reminder frequency in days"
+              aria-label={t("frequencyAria")}
               onChange={(e) => setNotifyEveryDays(Number(e.target.value) || 1)}
               className="no-spin w-14 rounded-md border border-input bg-background px-2 py-1 text-center text-sm text-foreground"
             />
             <button
               type="button"
-              aria-label="Increase reminder frequency"
+              aria-label={t("frequencyIncrease")}
               onClick={() => setNotifyEveryDays(Math.min(30, notifyEveryDays + 1))}
               className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-sm text-foreground hover:bg-muted disabled:opacity-50"
               disabled={notifyEveryDays >= 30}
@@ -310,124 +325,111 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           </div>
         </Row>
 
-        <Row label="Reminder time" hint="When the reminder is pushed, in your local time.">
+        <Row label={t("timeLabel")} hint={t("timeHint")}>
           <input
             type="time"
             value={notifyTime}
             step={300}
-            aria-label="Reminder time of day"
+            aria-label={t("timeAria")}
             onChange={(e) => setNotifyTime(e.target.value)}
             className="rounded-md border border-input bg-background px-2 py-1 text-sm text-foreground"
           />
         </Row>
 
-        <div className="mt-4 text-xs font-medium uppercase tracking-widest text-accent">Study</div>
+        <div className="mt-4 text-xs font-medium uppercase tracking-widest text-accent">
+          {t("studySectionTitle")}
+        </div>
 
         <Row
-          label="Daily plan"
-          hint={
-            study.pattern === "alternate"
-              ? "Home suggests a lesson one day and a review the next."
-              : "Home suggests a lesson and a review every day."
-          }
+          label={t("planLabel")}
+          hint={study.pattern === "alternate" ? t("planHintAlternate") : t("planHintBoth")}
         >
           <div className="inline-flex items-center gap-1 rounded-md border border-border p-0.5">
             <SegButton
               active={study.pattern === "alternate"}
               onClick={() => setStudy({ pattern: "alternate" })}
             >
-              Alternate
+              {t("planAlternate")}
             </SegButton>
             <SegButton
               active={study.pattern === "both"}
               onClick={() => setStudy({ pattern: "both" })}
             >
-              Both daily
+              {t("planBothDaily")}
             </SegButton>
           </div>
         </Row>
 
-        <Row label="New cards per day" hint="First-time cards per deck (kana, kanji, vocabulary).">
+        <Row label={t("newPerDayLabel")} hint={t("newPerDayHint")}>
           <Stepper
             value={study.newPerDay}
             min={0}
             max={200}
             step={5}
-            label="New cards per day"
+            label={t("newPerDayLabel")}
             onChange={(v) => setStudy({ newPerDay: v })}
           />
         </Row>
 
-        <Row label="Reviews per day" hint="Most reviews of known cards per deck per day.">
+        <Row label={t("reviewsPerDayLabel")} hint={t("reviewsPerDayHint")}>
           <Stepper
             value={study.reviewsPerDay}
             min={10}
             max={1000}
             step={10}
-            label="Reviews per day"
+            label={t("reviewsPerDayLabel")}
             onChange={(v) => setStudy({ reviewsPerDay: v })}
           />
         </Row>
 
-        <Row label="Cards per session" hint="One review session; start another when it's done.">
+        <Row label={t("sessionSizeLabel")} hint={t("sessionSizeHint")}>
           <Stepper
             value={study.sessionSize}
             min={5}
             max={200}
             step={5}
-            label="Cards per session"
+            label={t("sessionSizeLabel")}
             onChange={(v) => setStudy({ sessionSize: v })}
           />
         </Row>
 
-        <Row
-          label="Repeat missed cards"
-          hint={'A card you mark "Again" comes back later in the same session.'}
-        >
+        <Row label={t("requeueLabel")} hint={t("requeueHint")}>
           <Toggle
             checked={study.requeueAgain}
             onChange={(v) => setStudy({ requeueAgain: v })}
-            label="Toggle repeating missed cards"
+            label={t("requeueToggle")}
           />
         </Row>
 
-        <Row
-          label="Mixed review direction"
-          hint="About half of vocabulary cards ask for the Japanese word instead of the English meaning."
-        >
+        <Row label={t("mixedDirectionLabel")} hint={t("mixedDirectionHint")}>
           <Toggle
             checked={study.mixedDirection}
             onChange={(v) => setStudy({ mixedDirection: v })}
-            label="Toggle mixed review direction"
+            label={t("mixedDirectionToggle")}
           />
         </Row>
 
         <div className="mt-4 rounded-md border border-border p-3">
           <div className="flex items-center justify-between gap-3">
-            <div className="text-sm font-medium text-foreground">Fault log</div>
+            <div className="text-sm font-medium text-foreground">{t("faultLogTitle")}</div>
             <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-              {faultCount} report{faultCount === 1 ? "" : "s"}
+              {t("faultLogCount", { n: faultCount })}
             </span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Content errors you've flagged, stored on this device.
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("faultLogDesc")}</p>
           <div className="mt-3 flex items-center justify-between gap-3">
-            <span className="text-sm text-foreground">Report buttons</span>
+            <span className="text-sm text-foreground">{t("reportButtonsLabel")}</span>
             <Toggle
               checked={reportButtons}
               onChange={setReportButtons}
-              label="Toggle report buttons"
+              label={t("reportButtonsToggle")}
             />
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Shows a small ! on each lesson item and card for flagging a mistake.
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("reportButtonsDesc")}</p>
           {confirmClearFaults ? (
             <div className="mt-3">
               <p className="text-xs text-muted-foreground">
-                This permanently deletes all {faultCount} logged reports. Download them first if you
-                still need them.
+                {t("faultLogConfirmClear", { n: faultCount })}
               </p>
               <div className="mt-2 flex gap-2">
                 <button
@@ -438,14 +440,14 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   }}
                   className="rounded-md bg-destructive px-3 py-1.5 text-xs font-medium text-destructive-foreground"
                 >
-                  Yes, clear fault log
+                  {t("faultLogYesClear")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClearFaults(false)}
                   className="rounded-md border border-border px-3 py-1.5 text-xs text-foreground"
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
               </div>
             </div>
@@ -457,7 +459,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 disabled={faultCount === 0}
                 className="rounded-md border border-border px-3 py-1.5 text-xs text-foreground disabled:opacity-50"
               >
-                Download fault log
+                {t("faultLogDownload")}
               </button>
               <button
                 type="button"
@@ -465,27 +467,25 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 disabled={faultCount === 0}
                 className="rounded-md border border-destructive/60 px-3 py-1.5 text-xs font-medium text-destructive disabled:opacity-50"
               >
-                Clear fault log
+                {t("faultLogClear")}
               </button>
             </div>
           )}
         </div>
 
         <div className="mt-4 rounded-md border border-border p-3">
-          <div className="text-sm font-medium text-foreground">Backup</div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Save your progress, settings and fault log to a file, or restore them from one.
-          </p>
+          <div className="text-sm font-medium text-foreground">{t("backupTitle")}</div>
+          <p className="mt-1 text-xs text-muted-foreground">{t("backupDesc")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => exportBackup()}
               className="rounded-md border border-border px-3 py-1.5 text-xs text-foreground"
             >
-              Export backup
+              {t("backupExport")}
             </button>
             <label className="cursor-pointer rounded-md border border-border px-3 py-1.5 text-xs text-foreground">
-              Import backup
+              {t("backupImport")}
               <input
                 type="file"
                 accept="application/json,.json"
@@ -494,13 +494,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   const file = e.target.files?.[0];
                   e.target.value = "";
                   if (!file) return;
-                  if (!window.confirm("Replace everything on this device with this backup?"))
-                    return;
+                  if (!window.confirm(t("backupConfirmReplace"))) return;
                   try {
                     await importBackup(file);
                     window.location.reload();
                   } catch (err) {
-                    toast.error(err instanceof Error ? err.message : "Couldn't read this backup.");
+                    toast.error(err instanceof Error ? err.message : t("backupReadError"));
                   }
                 }}
               />
@@ -509,15 +508,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="mt-4 rounded-md border border-destructive/40 bg-destructive/5 p-3">
-          <div className="text-sm font-medium text-foreground">Delete progress data</div>
+          <div className="text-sm font-medium text-foreground">{t("deleteTitle")}</div>
           {deleted ? (
-            <p className="mt-1 text-xs text-muted-foreground">All progress has been deleted.</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("deleteDone")}</p>
           ) : confirmDelete ? (
             <>
-              <p className="mt-1 text-xs text-muted-foreground">
-                This permanently erases lesson completion, exercise answers and all
-                spaced-repetition scheduling on this device. This cannot be undone.
-              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("deleteConfirmText")}</p>
               <div className="mt-3 flex gap-2">
                 <button
                   type="button"
@@ -528,41 +524,39 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   }}
                   className="rounded-md bg-destructive px-3 py-1.5 text-xs font-medium text-destructive-foreground"
                 >
-                  Yes, delete everything
+                  {t("deleteYes")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
                   className="rounded-md border border-border px-3 py-1.5 text-xs text-foreground"
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
               </div>
             </>
           ) : (
             <>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Removes all local progress from this device.
-              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("deleteDesc")}</p>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
                 className="mt-3 rounded-md border border-destructive/60 px-3 py-1.5 text-xs font-medium text-destructive"
               >
-                Delete progress data
+                {t("deleteButton")}
               </button>
             </>
           )}
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-3 text-xs text-muted-foreground">
-          <span>Zerokara v{appVersion ?? "…"}</span>
+          <span>{t("versionLabel", { version: appVersion ?? "…" })}</span>
           <button
             type="button"
             onClick={() => setShowChangelog((v) => !v)}
             className="rounded-md border border-border px-2 py-1 text-foreground hover:bg-muted"
           >
-            {showChangelog ? "Hide what's new" : "See what's new"}
+            {showChangelog ? t("hideWhatsNew") : t("seeWhatsNew")}
           </button>
         </div>
         {showChangelog ? (

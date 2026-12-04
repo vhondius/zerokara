@@ -1,0 +1,38 @@
+import type { AreaDict } from "./index";
+
+export const nav: AreaDict = {
+  en: {
+    navCourse: "Course",
+    navPractice: "Practice",
+    navReview: "Review",
+    navReference: "Reference",
+    navProgress: "Progress",
+    openSettings: "Open settings",
+    settingsTitle: "Settings",
+    settings: "Settings",
+    menu: "Menu",
+    notFoundTitle: "Page not found",
+    notFoundDesc: "That page isn't part of the study path.",
+    goHome: "Go home",
+    errorTitle: "This page didn't load",
+    errorDesc: "Something went wrong. Try again or head back to the home page.",
+    tryAgain: "Try again",
+  },
+  nl: {
+    navCourse: "Cursus",
+    navPractice: "Oefenen",
+    navReview: "Herhalen",
+    navReference: "Naslag",
+    navProgress: "Voortgang",
+    openSettings: "Instellingen openen",
+    settingsTitle: "Instellingen",
+    settings: "Instellingen",
+    menu: "Menu",
+    notFoundTitle: "Pagina niet gevonden",
+    notFoundDesc: "Die pagina maakt geen deel uit van het studiepad.",
+    goHome: "Naar start",
+    errorTitle: "Deze pagina is niet geladen",
+    errorDesc: "Er ging iets mis. Probeer het opnieuw of ga terug naar de startpagina.",
+    tryAgain: "Opnieuw proberen",
+  },
+};

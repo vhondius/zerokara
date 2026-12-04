@@ -2,17 +2,23 @@ import { useEffect } from "react";
 import { didStudyToday, getLastActivityDate, localDate, subscribe } from "@/lib/progress-store";
 import { planFor } from "@/lib/study-plan";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { t } from "@/lib/i18n";
+import { notifications as dict } from "@/lib/i18n/notifications";
+import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/languages";
 
 const LAST_NOTIFIED_KEY = "zerokara.lastNotified.v1";
-export const REMINDER_TEXT = "Don't forget to learn Japanese today!";
 export const REMINDER_TITLE = "Zerokara";
 
 /** Reminder text naming the day's plan (Settings → Study), for the day it fires. */
-export function reminderText(pattern: "alternate" | "both", at: Date = new Date()): string {
+export function reminderText(
+  pattern: "alternate" | "both",
+  at: Date = new Date(),
+  lang: LanguageCode = DEFAULT_LANGUAGE,
+): string {
   const plan = planFor(pattern, localDate(at));
-  if (plan === "review") return "Review day — a few minutes of review keeps it fresh.";
-  if (plan === "lesson") return "Lesson day — pick up your next lesson.";
-  return REMINDER_TEXT;
+  if (plan === "review") return t(dict, lang, "reviewDay");
+  if (plan === "lesson") return t(dict, lang, "lessonDay");
+  return t(dict, lang, "reminderText");
 }
 
 const DAY_MS = 86_400_000;
@@ -144,6 +150,7 @@ export async function syncNativeReminder(
   everyDays: number,
   time: string,
   pattern: "alternate" | "both" = "both",
+  lang: LanguageCode = DEFAULT_LANGUAGE,
 ): Promise<void> {
   if (!isNativePlatform()) return;
   try {
@@ -162,7 +169,7 @@ export async function syncNativeReminder(
         {
           id: NOTIFICATION_ID,
           title: REMINDER_TITLE,
-          body: reminderText(pattern, at),
+          body: reminderText(pattern, at, lang),
           schedule: {
             at,
             allowWhileIdle: true,
@@ -183,8 +190,8 @@ function shouldNotify(everyDays: number): boolean {
   return elapsed >= everyDays * DAY_MS;
 }
 
-async function fireWeb(pattern: "alternate" | "both") {
-  const opts = { body: reminderText(pattern), tag: "zerokara-reminder" };
+async function fireWeb(pattern: "alternate" | "both", lang: LanguageCode) {
+  const opts = { body: reminderText(pattern, new Date(), lang), tag: "zerokara-reminder" };
   try {
     // Android Chrome throws "Illegal constructor" for `new Notification()`;
     // it only allows notifications through a service worker registration.
@@ -207,17 +214,17 @@ async function fireWeb(pattern: "alternate" | "both") {
  * practice session already happened are skipped.
  */
 export function useStudyReminder() {
-  const { notifications, notifyEveryDays, notifyTime, hydrated, study } = useTheme();
+  const { notifications, notifyEveryDays, notifyTime, hydrated, study, language } = useTheme();
   const pattern = study.pattern;
 
   useEffect(() => {
     if (!hydrated) return;
 
     if (isNativePlatform()) {
-      void syncNativeReminder(notifications, notifyEveryDays, notifyTime, pattern);
+      void syncNativeReminder(notifications, notifyEveryDays, notifyTime, pattern, language);
       // reschedule whenever progress is recorded so studying pushes it back
       const unsubscribe = subscribe(() => {
-        void syncNativeReminder(notifications, notifyEveryDays, notifyTime, pattern);
+        void syncNativeReminder(notifications, notifyEveryDays, notifyTime, pattern, language);
       });
       // If OS notification permission was denied when the toggle was first
       // flipped on, `notifications` stays true but nothing gets scheduled.
@@ -226,7 +233,7 @@ export function useStudyReminder() {
       // toggle) takes effect without the user having to retoggle it here.
       const onVisible = () => {
         if (document.visibilityState === "visible") {
-          void syncNativeReminder(notifications, notifyEveryDays, notifyTime, pattern);
+          void syncNativeReminder(notifications, notifyEveryDays, notifyTime, pattern, language);
         }
       };
       document.addEventListener("visibilitychange", onVisible);
@@ -243,10 +250,10 @@ export function useStudyReminder() {
       const [h, m] = parseTime(notifyTime);
       const now = new Date();
       const past = now.getHours() > h || (now.getHours() === h && now.getMinutes() >= m);
-      if (past && shouldNotify(notifyEveryDays)) void fireWeb(pattern);
+      if (past && shouldNotify(notifyEveryDays)) void fireWeb(pattern, language);
     };
     check();
     const id = window.setInterval(check, 5 * 60 * 1000);
     return () => window.clearInterval(id);
-  }, [hydrated, notifications, notifyEveryDays, notifyTime, pattern]);
+  }, [hydrated, notifications, notifyEveryDays, notifyTime, pattern, language]);
 }
