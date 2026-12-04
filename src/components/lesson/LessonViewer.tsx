@@ -17,6 +17,10 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { unitExerciseIds } from "@/lib/book-progress";
 import { isNativePlatform } from "@/lib/notifications";
 import { useUnitProgress } from "@/hooks/use-unit-progress";
+import { useTheme } from "@/components/theme/ThemeProvider";
+import { t, useT } from "@/lib/i18n";
+import { lessonViewer as dict } from "@/lib/i18n/lesson-viewer";
+import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/languages";
 
 function SectionRenderer({ section }: { section: Section }) {
   switch (section.type) {
@@ -51,30 +55,34 @@ function SectionRenderer({ section }: { section: Section }) {
   }
 }
 
-const stripLabel: Record<Section["type"], string | null> = {
-  culture_clip: "Culture",
-  cool_tools: "Cool tools",
-  grammar: "Grammar",
-  speaking_naturally: "Speaking",
-  word_usage: "Word usage",
-  special_usage: "Special usage",
-  new_adjectives: "Adjectives",
-  kana_intro: "Kana",
-  writing_points: "Writing",
-  vocabulary_groups: "Vocabulary",
-  lesson_activities: "Workbook",
-  sentence_building: "Sentence building",
+const STRIP_KEYS: Record<Section["type"], string | null> = {
+  culture_clip: "stripCulture",
+  cool_tools: "stripCoolTools",
+  grammar: "stripGrammar",
+  speaking_naturally: "stripSpeaking",
+  word_usage: "stripWordUsage",
+  special_usage: "stripSpecialUsage",
+  new_adjectives: "stripAdjectives",
+  kana_intro: "stripKana",
+  writing_points: "stripWriting",
+  vocabulary_groups: "stripVocabulary",
+  lesson_activities: "stripWorkbook",
+  sentence_building: "stripSentenceBuilding",
   answer_key: null,
 };
 
-const labelFor = (s: Section) =>
-  s.type === "kana_intro" && s.data.script === "kanji" ? "Kanji" : stripLabel[s.type];
+function labelFor(s: Section, lang: LanguageCode = DEFAULT_LANGUAGE): string | null {
+  const key =
+    s.type === "kana_intro" && s.data.script === "kanji" ? "stripKanji" : STRIP_KEYS[s.type];
+  return key ? t(dict, lang, key) : null;
+}
 
 export function LessonViewer({ bookId, unit }: { bookId: string; unit: Unit }) {
+  const { language } = useTheme();
   const allExerciseIds = unitExerciseIds(unit);
   const hydrated = useHydrated();
   const shown = unit.sections.flatMap((section, index) =>
-    labelFor(section) ? [{ section, index }] : [],
+    labelFor(section, language) ? [{ section, index }] : [],
   );
   return (
     <UnitProvider value={{ bookId, unit, allExerciseIds }}>
@@ -101,6 +109,8 @@ function DoneAtEnd() {
  * in view marked, the workbook with its answered count. Tapping jumps there.
  */
 function SectionStrip({ shown }: { shown: { section: Section; index: number }[] }) {
+  const tv = useT(dict);
+  const { language } = useTheme();
   const { results } = useUnitProgress();
   const [active, setActive] = useState(shown[0]?.index ?? 0);
   const strip = useRef<HTMLDivElement>(null);
@@ -133,7 +143,7 @@ function SectionStrip({ shown }: { shown: { section: Section; index: number }[] 
 
   return (
     <nav
-      aria-label="Sections"
+      aria-label={tv("sectionsAria")}
       className="sticky top-[4.25rem] z-30 -mx-6 mb-6 border-b border-border/70 bg-background/90 shadow-float backdrop-blur"
     >
       <div ref={strip} className="flex gap-1 overflow-x-auto px-6 py-2 [scrollbar-width:none]">
@@ -160,7 +170,7 @@ function SectionStrip({ shown }: { shown: { section: Section; index: number }[] 
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
-              {labelFor(section)}
+              {labelFor(section, language)}
               {count ? <span className="tabular-nums opacity-80">{count}</span> : null}
             </button>
           );
@@ -172,23 +182,22 @@ function SectionStrip({ shown }: { shown: { section: Section; index: number }[] 
 
 /** Completion control for reading-only units, which have no exercises to answer. */
 function MarkAsRead() {
+  const t = useT(dict);
   const { hydrated, completed, markRead } = useUnitProgress();
   if (!hydrated) return null;
   return (
     <div className="rounded-xl border border-dashed border-border bg-card/40 p-6 text-center">
       {completed ? (
-        <p className="text-sm text-muted-foreground">✓ Marked as read.</p>
+        <p className="text-sm text-muted-foreground">{t("markedAsRead")}</p>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">
-            This unit has no exercises. Mark it as read when you're done.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("noExercisesNote")}</p>
           <button
             type="button"
             onClick={markRead}
             className="mt-3 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            Mark as read
+            {t("markAsReadButton")}
           </button>
         </>
       )}
