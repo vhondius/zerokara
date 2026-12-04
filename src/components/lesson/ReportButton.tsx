@@ -6,6 +6,8 @@ import { getBook } from "@/content/registry";
 import { addFaultReport } from "@/lib/fault-log";
 import { useUnitContextOptional } from "./unit-context";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { useT } from "@/lib/i18n";
+import { reportButton as dict } from "@/lib/i18n/report-button";
 
 export type ReportTarget = {
   /** Section type, e.g. "grammar" | "vocabulary_groups". */
@@ -27,6 +29,7 @@ export type ReportTarget = {
 };
 
 export function ReportButton(props: ReportTarget & { className?: string }) {
+  const t = useT(dict);
   const [open, setOpen] = useState(false);
   const { reportButtons } = useTheme();
   const { className = "", ...target } = props;
@@ -41,8 +44,8 @@ export function ReportButton(props: ReportTarget & { className?: string }) {
           e.stopPropagation();
           setOpen(true);
         }}
-        title="Report an error in this content."
-        aria-label="Report an error in this content."
+        title={t("reportErrorTooltip")}
+        aria-label={t("reportErrorTooltip")}
         className={`relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border text-xs font-semibold after:absolute after:-inset-2.5 after:content-[''] leading-none text-muted-foreground transition-colors hover:border-destructive/60 hover:text-destructive ${className}`}
       >
         !
@@ -53,6 +56,7 @@ export function ReportButton(props: ReportTarget & { className?: string }) {
 }
 
 function ReportModal({ target, onClose }: { target: ReportTarget; onClose: () => void }) {
+  const t = useT(dict);
   const unitCtx = useUnitContextOptional();
   const ctx =
     target.context ??
@@ -92,10 +96,10 @@ function ReportModal({ target, onClose }: { target: ReportTarget; onClose: () =>
       user_comment: comment.trim(),
     });
     if (!saved) {
-      toast.error("Couldn't save the report: storage is full. Clear the fault log in Settings.");
+      toast.error(t("storageFullError"));
       return;
     }
-    toast.success("Report saved on this device");
+    toast.success(t("reportSavedToast"));
     onClose();
   };
 
@@ -104,7 +108,7 @@ function ReportModal({ target, onClose }: { target: ReportTarget; onClose: () =>
       className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/40 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Report an error"
+      aria-label={t("reportAnErrorTitle")}
       onClick={onClose}
     >
       <div
@@ -113,7 +117,7 @@ function ReportModal({ target, onClose }: { target: ReportTarget; onClose: () =>
       >
         <div className="mb-3 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="font-display text-lg text-foreground">Report an error</h2>
+            <h2 className="font-display text-lg text-foreground">{t("reportAnErrorTitle")}</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {ctx.unitLabel} · {ctx.unitTitle} — {target.sectionType.replace(/_/g, " ")}
             </p>
@@ -121,7 +125,7 @@ function ReportModal({ target, onClose }: { target: ReportTarget; onClose: () =>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close report dialog"
+            aria-label={t("closeReportDialog")}
             className="rounded-md p-1.5 text-muted-foreground hover:text-foreground"
           >
             <X aria-hidden className="size-4" />
@@ -129,7 +133,9 @@ function ReportModal({ target, onClose }: { target: ReportTarget; onClose: () =>
         </div>
 
         <div className="rounded-md border border-border bg-muted/40 p-3">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Reporting</div>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground">
+            {t("reportingLabel")}
+          </div>
           <div className="jp mt-1 text-sm font-medium text-foreground">{target.label}</div>
           <pre className="jp mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">
             {JSON.stringify(target.snapshot, null, 2)}
@@ -137,7 +143,7 @@ function ReportModal({ target, onClose }: { target: ReportTarget; onClose: () =>
         </div>
 
         <label className="mt-4 block text-sm font-medium text-foreground" htmlFor="fault-comment">
-          What's wrong?
+          {t("whatsWrongLabel")}
         </label>
         <textarea
           id="fault-comment"
@@ -145,7 +151,7 @@ function ReportModal({ target, onClose }: { target: ReportTarget; onClose: () =>
           onChange={(e) => setComment(e.target.value)}
           rows={4}
           autoFocus
-          placeholder="Describe the mistake so you can fix it later."
+          placeholder={t("describeMistakePlaceholder")}
           className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent"
         />
 
@@ -155,14 +161,14 @@ function ReportModal({ target, onClose }: { target: ReportTarget; onClose: () =>
             onClick={onClose}
             className="rounded-md border border-border px-3 py-1.5 text-sm text-foreground"
           >
-            Cancel
+            {t("cancelButton")}
           </button>
           <button
             type="button"
             onClick={submit}
             className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            Submit
+            {t("submitButton")}
           </button>
         </div>
       </div>
