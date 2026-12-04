@@ -7,11 +7,14 @@ import { useMistakeItems } from "@/hooks/use-mistakes";
 import { Flashcards } from "./Flashcards";
 import { KanaQuiz } from "./KanaQuiz";
 import { StrokeTrace } from "./StrokeTrace";
+import { useT } from "@/lib/i18n";
+import { kanaPractice as dict } from "@/lib/i18n/kana-practice";
 
 type Mode = "flashcards" | "quiz" | "mistakes" | "trace";
 type Scope = "all" | "introduced";
 
 export function KanjiPractice() {
+  const t = useT(dict);
   const [mode, setMode] = useState<Mode>("flashcards");
   const [scope, setScope] = useState<Scope>("introduced");
   const completed = useCompletedUnits();
@@ -30,27 +33,24 @@ export function KanjiPractice() {
         to="/practice"
         className="text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        ← All practice
+        {t("allPracticeBack")}
       </Link>
       <div className="mt-6 flex items-baseline gap-4">
         <span className="jp text-5xl text-accent">
           <Furigana text="漢字" />
         </span>
-        <h1 className="font-display text-4xl text-foreground">Kanji</h1>
+        <h1 className="font-display text-4xl text-foreground">{t("kanjiTitle")}</h1>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Every kanji introduced by a lesson — whether in a dedicated Kanji Lesson or embedded in a
-        regular lesson — with meaning, on'yomi and kun'yomi readings.
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("kanjiDesc")}</p>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-md border border-border bg-background p-0.5 text-sm">
           {(
             [
-              { v: "flashcards", label: "Flashcards" },
-              { v: "quiz", label: "Quiz" },
-              { v: "mistakes", label: `Mistakes (${mistakeItems.length})` },
-              { v: "trace", label: "Stroke tracing" },
+              { v: "flashcards", label: t("flashcardsLabel") },
+              { v: "quiz", label: t("quizLabel") },
+              { v: "mistakes", label: t("mistakesLabel", { n: mistakeItems.length }) },
+              { v: "trace", label: t("traceLabel") },
             ] as { v: Mode; label: string }[]
           ).map((o) => (
             <button
@@ -66,8 +66,8 @@ export function KanjiPractice() {
         <div className="inline-flex rounded-md border border-border bg-background p-0.5 text-xs">
           {(
             [
-              { v: "introduced", label: `Introduced so far (${introduced.length})` },
-              { v: "all", label: `All (${all.length})` },
+              { v: "introduced", label: t("introducedSoFar", { n: introduced.length }) },
+              { v: "all", label: t("allCount", { n: all.length }) },
             ] as { v: Scope; label: string }[]
           ).map((o) => (
             <button
@@ -84,11 +84,11 @@ export function KanjiPractice() {
 
       {scope === "introduced" && introduced.length === 0 ? (
         <div className="mt-8 rounded-lg border border-dashed border-border bg-card/40 p-8 text-center text-sm text-muted-foreground">
-          No kanji unlocked yet. Finish a lesson that introduces kanji in{" "}
+          {t("noKanjiUnlockedPrefix")}
           <Link to="/learn" className="text-foreground underline">
-            Learn
+            {t("learnLink")}
           </Link>{" "}
-          to unlock its kanji here, or switch to "All".
+          {t("noKanjiUnlockedSuffix")}
         </div>
       ) : (
         <div className="mt-8">
@@ -96,7 +96,7 @@ export function KanjiPractice() {
           {mode === "quiz" ? <KanaQuiz pool={pool} /> : null}
           {mode === "trace" ? <StrokeTrace entries={pool} /> : null}
           {mode === "mistakes" ? (
-            <KanaQuiz pool={mistakeItems} emptyMessage="No mistakes to review — nice work!" />
+            <KanaQuiz pool={mistakeItems} emptyMessage={t("noMistakes")} />
           ) : null}
         </div>
       )}

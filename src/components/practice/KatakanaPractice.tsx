@@ -6,11 +6,14 @@ import { useMistakeItems } from "@/hooks/use-mistakes";
 import { Flashcards } from "./Flashcards";
 import { KanaQuiz } from "./KanaQuiz";
 import { StrokeTrace } from "./StrokeTrace";
+import { useT } from "@/lib/i18n";
+import { kanaPractice as dict } from "@/lib/i18n/kana-practice";
 
 type Mode = "flashcards" | "quiz" | "mistakes" | "trace";
 type Scope = "all" | "introduced";
 
 export function KatakanaPractice({ initialChars }: { initialChars?: string } = {}) {
+  const t = useT(dict);
   const [mode, setMode] = useState<Mode>(initialChars ? "trace" : "flashcards");
   const [scope, setScope] = useState<Scope>(initialChars ? "all" : "introduced");
   const [charFilter, setCharFilter] = useState<string | null>(initialChars ?? null);
@@ -31,21 +34,21 @@ export function KatakanaPractice({ initialChars }: { initialChars?: string } = {
         to="/practice"
         className="text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        ← All practice
+        {t("allPracticeBack")}
       </Link>
       <div className="mt-6 flex items-baseline gap-4">
         <span className="jp text-5xl text-accent">カタカナ</span>
-        <h1 className="font-display text-4xl text-foreground">Katakana</h1>
+        <h1 className="font-display text-4xl text-foreground">{t("katakanaTitle")}</h1>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-md border border-border bg-background p-0.5 text-sm">
           {(
             [
-              { v: "flashcards", label: "Flashcards" },
-              { v: "quiz", label: "Quiz" },
-              { v: "mistakes", label: `Mistakes (${mistakeItems.length})` },
-              { v: "trace", label: "Stroke tracing" },
+              { v: "flashcards", label: t("flashcardsLabel") },
+              { v: "quiz", label: t("quizLabel") },
+              { v: "mistakes", label: t("mistakesLabel", { n: mistakeItems.length }) },
+              { v: "trace", label: t("traceLabel") },
             ] as { v: Mode; label: string }[]
           ).map((o) => (
             <button
@@ -61,8 +64,8 @@ export function KatakanaPractice({ initialChars }: { initialChars?: string } = {
         <div className="inline-flex rounded-md border border-border bg-background p-0.5 text-xs">
           {(
             [
-              { v: "introduced", label: `Introduced so far (${introduced.length})` },
-              { v: "all", label: `All (${all.length})` },
+              { v: "introduced", label: t("introducedSoFar", { n: introduced.length }) },
+              { v: "all", label: t("allCount", { n: all.length }) },
             ] as { v: Scope; label: string }[]
           ).map((o) => (
             <button
@@ -79,26 +82,24 @@ export function KatakanaPractice({ initialChars }: { initialChars?: string } = {
 
       {charFilter ? (
         <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-          <span>
-            Showing just {pool.length} character{pool.length === 1 ? "" : "s"} from that box.
-          </span>
+          <span>{t("showingFiltered", { n: pool.length })}</span>
           <button
             type="button"
             onClick={() => setCharFilter(null)}
             className="rounded border border-input bg-background px-2 py-1 hover:text-foreground"
           >
-            Show full set
+            {t("showFullSet")}
           </button>
         </div>
       ) : null}
 
       {scope === "introduced" && introduced.length === 0 ? (
         <div className="mt-8 rounded-lg border border-dashed border-border bg-card/40 p-8 text-center text-sm text-muted-foreground">
-          No completed units yet. Finish a lesson in{" "}
+          {t("noCompletedUnitsPrefix")}
           <Link to="/learn" className="text-foreground underline">
-            Learn
+            {t("learnLink")}
           </Link>{" "}
-          to unlock its characters here, or switch to "All".
+          {t("noCompletedUnitsSuffix")}
         </div>
       ) : (
         <div className="mt-8">
@@ -106,7 +107,7 @@ export function KatakanaPractice({ initialChars }: { initialChars?: string } = {
           {mode === "quiz" ? <KanaQuiz pool={pool} /> : null}
           {mode === "trace" ? <StrokeTrace entries={pool} /> : null}
           {mode === "mistakes" ? (
-            <KanaQuiz pool={mistakeItems} emptyMessage="No mistakes to review — nice work!" />
+            <KanaQuiz pool={mistakeItems} emptyMessage={t("noMistakes")} />
           ) : null}
         </div>
       )}
