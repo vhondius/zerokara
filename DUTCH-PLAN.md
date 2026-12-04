@@ -102,9 +102,14 @@ This registry drives four things, each described in its own phase below, but all
 3. Content, book-by-book, **Book 1 first** despite Book 2 being slightly smaller by raw line count (9,646 vs 8,332 lines) — Book 1 is what every user hits first and is the only book exercising the full pipeline (UI + content + grading) start-to-finish. Then Books 2 → 5 in course order.
 4. Within each book: pre-lesson/intro sections first → grammar explanations + section titles → vocab glosses → exercise prompts/answers/hints last.
 
-## Phase 6 — UI chrome: remaining ~35 files
-Continuation of Phase 1's directory sweep. Per file: extract strings to the matching dictionary (`Record<LanguageCode, Dict>`), convert pluralized/branching sentences to branch-level keys, grep leftover-check, cross off the ledger/checklist, flag uncertain phrasing.
-**Verify:** grep leftover-check + manual toggle-and-walk (no RTL/component test harness exists in this repo — confirmed, stays manual).
+## Phase 6 — UI chrome: remaining ~35 files — DONE
+Completed across many batches, each committed/pushed separately: home page + TodayCard, practice route pages + PracticeEmptyState, Review deck, Hiragana/Katakana/Kanji practice shells, flashcard deck + vocabulary practice, KanaQuiz, StrokeTrace, Course overview + book-locked dialog, unit page, book test flow, the full LessonActivities exercise engine (biggest single file in the app), LessonViewer, every lesson section renderer (Grammar/CultureClip/CoolTools/SpeakingNaturally/WordUsage/SpecialUsage/NewAdjectives/WritingPoints/VocabularyGroups/SentenceBuilding/KanaIntro), ReportButton, the Progress page, the phrase-reference page, and both update dialogs.
+
+A final repo-wide grep across all of `src/components`, `src/routes`, `src/hooks` turned up only already-flagged, deliberately deferred items: the SEO `<head>` metadata (static at route-config time, not reactive to runtime language — same rationale as `__root.tsx`'s `SITE_NAME`/`SITE_DESC`) and two developer-facing `console.error`-bound strings in `StrokeTrace.tsx`. No further UI-chrome work remains outside new features.
+
+**Deviation worth noting:** several grading call sites (`isCorrect`/`isLenientlyCorrect`/`gradeAnswer` in `LessonActivities.tsx`, `VocabularyPractice.tsx`, `KanaQuiz.tsx`) were wired to the active `language` ahead of schedule — originally slated for Phase 7 once real Dutch content exists. Zero-risk since the default stays `"en"`, and these files were already being touched for every other call site's translation anyway.
+
+**Verify:** grep leftover-check (done, clean) + manual toggle-and-walk once the dev server/browser extension is available (not yet done this session — see note to user).
 
 ## Phase 7 — Book 1 Dutch content + end-to-end grading wiring (first full vertical slice)
 - Fill `translations.nl` fields in `src/content/books/jfz-1.json` per Phase 4's schema and Phase 5's batching order; flag uncertain translations to the ledger.
