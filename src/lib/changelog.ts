@@ -16,6 +16,14 @@ export function newestChangelogId(): number {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 8,
+    date: "2026-12-04",
+    notes: [
+      "New setting: Mixed review direction. Turn it on and about half of vocabulary review cards ask for the Japanese word given its English meaning, instead of the usual Japanese-to-English direction.",
+      "Review cards now have a Go to lesson link, so you can jump straight to where a word or character was first taught.",
+    ],
+  },
+  {
     id: 7,
     date: "2026-11-27",
     notes: [

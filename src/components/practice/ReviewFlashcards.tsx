@@ -1,5 +1,6 @@
 import { Furigana } from "@/components/Furigana";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import type { KanaEntry } from "@/lib/kana-index";
 import { entryAnswer, entryReadings } from "@/lib/kana-index";
 import {
@@ -16,6 +17,7 @@ import { ExampleWords } from "@/components/lesson/ExampleWords";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { useCoarsePointer } from "@/hooks/use-coarse-pointer";
 import { shortcutTargetOk } from "@/lib/shortcuts";
+import type { VocabDirection } from "./VocabFlashcards";
 
 /** One card in a review session, for any deck (kana, kanji, vocabulary). */
 export type ReviewCard = {
@@ -30,6 +32,8 @@ export type ReviewCard = {
   footerLeft?: ReactNode;
   footerRight?: ReactNode;
   report?: ReactNode;
+  /** Where this card's word/character was introduced, for a "Go to lesson" link. */
+  lessonHref: { bookId: string; unitId: string };
 };
 
 /** Review cards for kana and kanji practice. */
@@ -53,6 +57,7 @@ export function kanaReviewCards(entries: KanaEntry[], itemType: SrsItemType): Re
     ),
     frontLabel: card.char,
     backLabel: entryAnswer(card),
+    lessonHref: { bookId: card.bookId, unitId: card.unitId },
     footerLeft: `${card.stroke_count} stroke${card.stroke_count === 1 ? "" : "s"}`,
     footerRight: (
       <>
@@ -80,18 +85,25 @@ export function kanaReviewCards(entries: KanaEntry[], itemType: SrsItemType): Re
   }));
 }
 
-/** Review cards for vocabulary: the Japanese on the front, meaning and reading on the back. */
-export function vocabReviewCards(words: VocabEntry[]): ReviewCard[] {
+/**
+ * Review cards for vocabulary: the Japanese on the front, meaning and reading
+ * on the back — or, when `mixedDirection` is on, about half the cards (chosen
+ * randomly per session) ask for the Japanese word given its English meaning.
+ */
+export function vocabReviewCards(words: VocabEntry[], mixedDirection: boolean): ReviewCard[] {
   return words.map((w) => {
     const face = w.kanji || w.kana;
-    return {
+    const direction: VocabDirection =
+      mixedDirection && Math.random() < 0.5 ? "en-to-jp" : "jp-to-en";
+    const jpFace = (
+      <span className="jp text-6xl text-foreground">
+        <Furigana text={face} reading={w.kanji ? w.kana : undefined} />
+      </span>
+    );
+    const card = {
       id: vocabId(w),
       itemType: "vocabulary" as const,
-      front: (
-        <span className="jp text-6xl text-foreground">
-          <Furigana text={face} reading={w.kanji ? w.kana : undefined} />
-        </span>
-      ),
+      front: jpFace,
       back: (
         <span className="flex flex-col items-center gap-2 text-center">
           <span className="font-display text-3xl text-accent">{w.english}</span>
@@ -103,6 +115,7 @@ export function vocabReviewCards(words: VocabEntry[]): ReviewCard[] {
       ),
       frontLabel: face,
       backLabel: w.english,
+      lessonHref: { bookId: w.bookId, unitId: w.unitId },
       footerLeft: w.theme,
       footerRight: (
         <>
@@ -127,6 +140,14 @@ export function vocabReviewCards(words: VocabEntry[]): ReviewCard[] {
           }}
         />
       ),
+    };
+    if (direction === "jp-to-en") return card;
+    return {
+      ...card,
+      front: <span className="font-display text-3xl text-foreground">{w.english}</span>,
+      back: jpFace,
+      frontLabel: w.english,
+      backLabel: face,
     };
   });
 }
@@ -328,6 +349,13 @@ export function ReviewFlashcards({
         <span className="flex items-center gap-2">
           Card {i + 1} / {queue.length}
           {card!.report}
+          <Link
+            to="/learn/$bookId/$unitId"
+            params={{ bookId: card!.lessonHref.bookId, unitId: card!.lessonHref.unitId }}
+            className="text-muted-foreground underline hover:text-foreground"
+          >
+            Go to lesson
+          </Link>
         </span>
         <span>
           {touch

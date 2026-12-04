@@ -44,6 +44,8 @@ export type StudySettings = {
   requeueAgain: boolean;
   /** Alternate lesson days and review days, or suggest both every day. */
   pattern: "alternate" | "both";
+  /** Mix in English→Japanese prompts for vocabulary review. */
+  mixedDirection: boolean;
 };
 
 export const STUDY_DEFAULTS: StudySettings = {
@@ -52,6 +54,7 @@ export const STUDY_DEFAULTS: StudySettings = {
   sessionSize: 20,
   requeueAgain: true,
   pattern: "alternate",
+  mixedDirection: false,
 };
 
 function readStudy(p: Partial<StudySettings> | undefined): StudySettings {
@@ -63,6 +66,7 @@ function readStudy(p: Partial<StudySettings> | undefined): StudySettings {
     sessionSize: Math.max(1, num(p?.sessionSize, STUDY_DEFAULTS.sessionSize, 200)),
     requeueAgain: p?.requeueAgain ?? STUDY_DEFAULTS.requeueAgain,
     pattern: p?.pattern === "both" ? "both" : "alternate",
+    mixedDirection: p?.mixedDirection ?? STUDY_DEFAULTS.mixedDirection,
   };
 }
 

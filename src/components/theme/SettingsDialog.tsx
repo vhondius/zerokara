@@ -391,6 +391,17 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           />
         </Row>
 
+        <Row
+          label="Mixed review direction"
+          hint="About half of vocabulary cards ask for the Japanese word instead of the English meaning."
+        >
+          <Toggle
+            checked={study.mixedDirection}
+            onChange={(v) => setStudy({ mixedDirection: v })}
+            label="Toggle mixed review direction"
+          />
+        </Row>
+
         <div className="mt-4 rounded-md border border-border p-3">
           <div className="flex items-center justify-between gap-3">
             <div className="text-sm font-medium text-foreground">Fault log</div>

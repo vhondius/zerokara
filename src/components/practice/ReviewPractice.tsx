@@ -42,7 +42,7 @@ export function ReviewPractice() {
   const [sessionKey, setSessionKey] = useState(0);
 
   const cards: ReviewCard[] = [
-    ...vocabReviewCards(vocabSession.cards),
+    ...vocabReviewCards(vocabSession.cards, study.mixedDirection),
     ...kanaReviewCards(hiraganaSession.cards, "kana"),
     ...kanaReviewCards(katakanaSession.cards, "kana"),
   ];
