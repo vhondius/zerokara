@@ -4,6 +4,9 @@ import { entryAnswer } from "@/lib/kana-index";
 import { ReportButton } from "@/components/lesson/ReportButton";
 import { markSrsDueNow, recordMistake, recordMistakeCorrect } from "@/lib/progress-store";
 import { shortcutTargetOk } from "@/lib/shortcuts";
+import { useTheme } from "@/components/theme/ThemeProvider";
+import { useT } from "@/lib/i18n";
+import { kanaQuiz as dict } from "@/lib/i18n/kana-quiz";
 
 const BEST_KEY = "zerokara.quizbest.v1";
 function readBest(): number {
@@ -21,11 +24,13 @@ const norm = (s: string) => s.trim().toLowerCase();
 
 export function KanaQuiz({
   pool,
-  emptyMessage = "No characters in this filter yet.",
+  emptyMessage,
 }: {
   pool: KanaEntry[];
   emptyMessage?: string;
 }) {
+  const t = useT(dict);
+  const { language } = useTheme();
   const [direction, setDirection] = useState<Direction>("kana-to-romaji");
   const [mode, setMode] = useState<Mode>("multiple-choice");
   const [round, setRound] = useState(0);
@@ -63,7 +68,7 @@ export function KanaQuiz({
 
   const choices = useMemo(() => {
     if (!current || mode !== "multiple-choice") return [];
-    const pick = (k: KanaEntry) => (direction === "kana-to-romaji" ? entryAnswer(k) : k.char);
+    const pick = (k: KanaEntry) => (direction === "kana-to-romaji" ? entryAnswer(k, language) : k.char);
     const correct = pick(current);
     const others = pool
       .filter((k) => pick(k) !== correct)
@@ -88,7 +93,7 @@ export function KanaQuiz({
 
   const answer = current
     ? direction === "kana-to-romaji"
-      ? entryAnswer(current)
+      ? entryAnswer(current, language)
       : current.char
     : "";
 
@@ -138,13 +143,13 @@ export function KanaQuiz({
   if (pool.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border bg-card/40 p-8 text-center text-sm text-muted-foreground">
-        {emptyMessage}
+        {emptyMessage ?? t("defaultEmptyMessage")}
       </div>
     );
   }
   if (!current) return null;
 
-  const prompt = direction === "kana-to-romaji" ? current.char : entryAnswer(current);
+  const prompt = direction === "kana-to-romaji" ? current.char : entryAnswer(current, language);
   const isKanji = current.script === "kanji";
 
   return (
@@ -154,23 +159,23 @@ export function KanaQuiz({
           value={direction}
           onChange={setDirection}
           options={[
-            { v: "kana-to-romaji", label: "Kana → romaji" },
-            { v: "romaji-to-kana", label: "Romaji → kana" },
+            { v: "kana-to-romaji", label: t("kanaToRomaji") },
+            { v: "romaji-to-kana", label: t("romajiToKana") },
           ]}
         />
         <SegmentGroup
           value={mode}
           onChange={setMode}
           options={[
-            { v: "multiple-choice", label: "Multiple choice" },
-            { v: "typed", label: "Type answer" },
+            { v: "multiple-choice", label: t("multipleChoice") },
+            { v: "typed", label: t("typeAnswer") },
           ]}
         />
       </div>
 
       <p className="text-center text-xs text-muted-foreground" aria-live="off">
-        Score {score.right} / {score.total} · {score.streak} in a row
-        {best > 0 ? ` · best ${best}` : ""}
+        {t("scoreLine", { right: score.right, total: score.total, streak: score.streak })}
+        {best > 0 ? t("bestSuffix", { best }) : ""}
         {score.streak >= 5 && score.streak % 5 === 0 ? " 🎉" : ""}
       </p>
 
@@ -178,11 +183,11 @@ export function KanaQuiz({
         <p className="text-xs uppercase tracking-wide text-muted-foreground">
           {direction === "kana-to-romaji"
             ? isKanji
-              ? "What does this kanji mean?"
-              : "Read this character"
+              ? t("whatDoesKanjiMean")
+              : t("readThisCharacter")
             : isKanji
-              ? "Which kanji means this?"
-              : "Write this romaji as kana"}
+              ? t("whichKanjiMeansThis")
+              : t("writeThisRomajiAsKana")}
         </p>
         <p
           className={`mt-3 ${direction === "kana-to-romaji" ? "jp text-7xl text-foreground" : "font-display text-6xl text-accent"}`}
@@ -193,7 +198,7 @@ export function KanaQuiz({
         {mode === "multiple-choice" ? (
           <div
             role="group"
-            aria-label="Multiple choice answers"
+            aria-label={t("multipleChoiceAnswersAria")}
             className="mt-6 grid grid-cols-2 gap-2 md:grid-cols-4"
           >
             {choices.map((c, idx) => {
@@ -214,9 +219,7 @@ export function KanaQuiz({
                   type="button"
                   disabled={!!answered}
                   onClick={() => check(c)}
-                  aria-label={
-                    shortcut ? `Answer ${c}. Keyboard shortcut ${shortcut}.` : `Answer ${c}.`
-                  }
+                  aria-label={t("answerAria", { c, shortcut: shortcut ?? "" })}
                   aria-keyshortcuts={shortcut}
                   className={`relative rounded-md border px-3 py-3 text-lg transition-colors ${cls} ${direction === "kana-to-romaji" ? "font-display" : "jp"}`}
                 >
@@ -253,8 +256,8 @@ export function KanaQuiz({
               placeholder={
                 direction === "kana-to-romaji"
                   ? isKanji
-                    ? "meaning"
-                    : "romaji"
+                    ? t("placeholderMeaning")
+                    : t("placeholderRomaji")
                   : isKanji
                     ? "漢字"
                     : "かな"
@@ -265,7 +268,7 @@ export function KanaQuiz({
               disabled={!!answered}
               className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
-              Check
+              {t("checkButton")}
             </button>
           </form>
         )}
@@ -273,10 +276,12 @@ export function KanaQuiz({
         {answered ? (
           <div className="mt-5 text-sm">
             {answered.ok ? (
-              <span className="font-medium text-emerald-700 dark:text-emerald-400">✓ Correct</span>
+              <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                {t("correct")}
+              </span>
             ) : (
               <span className="text-destructive">
-                ✗ Not quite — answer:{" "}
+                {t("notQuiteAnswer")}
                 <span className={direction === "kana-to-romaji" ? "font-display" : "jp"}>
                   {answer}
                 </span>
@@ -289,7 +294,7 @@ export function KanaQuiz({
                 onClick={() => setRound((r) => r + 1)}
                 className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               >
-                Next question
+                {t("nextQuestion")}
               </button>
             </div>
           </div>
@@ -298,7 +303,7 @@ export function KanaQuiz({
 
       <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
         <span>
-          Introduced in{" "}
+          {t("introducedIn")}{" "}
           <span className="text-foreground">
             {current.unitLabel} — {current.unitTitle}
           </span>
@@ -307,7 +312,7 @@ export function KanaQuiz({
           sectionType={`practice_${current.script}_quiz`}
           itemType={current.script === "kanji" ? "kanji_character" : "kana_character"}
           itemId={current.char}
-          label={`${current.char} · ${entryAnswer(current)}`}
+          label={`${current.char} · ${entryAnswer(current, language)}`}
           snapshot={current}
           context={{
             bookId: current.bookId,
