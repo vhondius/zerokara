@@ -66,12 +66,14 @@ This registry drives four things, each described in its own phase below, but all
 
 **Verify:** small `src/lib/i18n.test.ts` for `t()`/`plural()` (mirrors `grading.test.ts`'s plain-function style) including an English-fallback case. Manual: toggle language, walk Settings + nav + a notification preview, confirm Dutch renders, grep leftover-check clean.
 
-## Phase 2 — Grading normalizer registry + Dutch normalizer (independent of content; can run parallel to Phase 1)
-**New files:**
-- `src/lib/grading-normalizers.ts` — `export type Normalizer = (s: string) => string;` and `export const NORMALIZERS: Partial<Record<LanguageCode, Normalizer>> = { en: englishNorm, nl: dutchNorm };`. Adding a language's grading later = write its normalizer, add one line here.
-- `src/lib/grading-nl.ts` — Dutch number-word table (handles compound words, e.g. "eenentwintig" = 21, not two tokens like English), a Dutch elision table (e.g. "'t"→"het"; don't port the English contractions table structurally, Dutch doesn't have the same shape), and `normalizeTimesNl()` built from the Dutch half-hour convention directly. `dutchNorm()` mirrors `englishNorm()`'s pipeline shape (NFKC → lowercase → elisions → numbers → time → punctuation).
+## Phase 2 — Grading normalizer registry + Dutch normalizer (independent of content; can run parallel to Phase 1) — DONE
+**Deviation from the original plan, noted explicitly:** the `NORMALIZERS` registry lives directly in `src/lib/grading.ts` (next to `englishNorm`), not in a separate `grading-normalizers.ts`. A standalone registry file would need to import `englishNorm` from `grading.ts` while `grading.ts` imports the registry back — a circular import. Keeping the registry where `englishNorm` already lives avoids that with no behavior difference; still a registry (not an if/else chain), still satisfies "add a language = one new line."
 
-**Changes:** `src/lib/grading.ts` — add `lang?: LanguageCode` to `gradeAnswer()`'s `opts` (confirmed signature at line 456), dispatch via `NORMALIZERS[lang ?? "en"] ?? englishNorm` when `!looksJapanese(r)`. Do **not** build a Dutch-direction (`d-to-j`) branch in `isTestable()` yet — no such exercise content exists until Phase 7+.
+**Files:**
+- `src/lib/grading-nl.ts` — Dutch compound number-word table (handles "eenentwintig" = 21 as one word, with the diaeresis rule for units ending in a vowel — "twee"/"drie" — per standard Dutch orthography), a minimal elision table (`'t`→`het`, `'n`→`een`), and `normalizeTimesNl()` built from the Dutch half-hour convention directly (`half drie` = 2:30). `dutchNorm()` mirrors `englishNorm()`'s pipeline shape (NFKC → lowercase → elisions → numbers → time → punctuation).
+- `src/lib/grading.ts` — `NORMALIZERS: Partial<Record<LanguageCode, (s: string) => string>> = { en: englishNorm, nl: dutchNorm }` added next to `englishNorm`. `gradeAnswer()`'s `opts` gained `lang?: LanguageCode`, dispatching via `NORMALIZERS[opts.lang ?? DEFAULT_LANGUAGE] ?? englishNorm` when `!looksJapanese(r)`. `isCorrect()`/`isLenientlyCorrect()` gained an optional trailing `lang` param, threaded into `gradeAnswer()` — not yet called with a real value anywhere (that's Phase 7, once Dutch content exists). Did **not** build a Dutch-direction (`d-to-j`) branch in `isTestable()` — no such exercise content exists yet.
+
+**Verified:** `src/lib/grading-nl.test.ts` (16 tests) proves `"half drie"` → 2:30, not 3:30; Dutch compound numbers; elisions; and one end-to-end `isLenientlyCorrect(..., "nl")` wiring check. Full suite (102 tests) + typecheck green.
 
 **Verify:** `src/lib/grading-nl.test.ts` (mirrors `grading.test.ts`), with explicit cases proving `"half drie"` → `2:30` (not 3:30). Full `npx vitest run` must stay green (default `"en"` preserves existing behavior at all 3 current call sites).
 

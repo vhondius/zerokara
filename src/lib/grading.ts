@@ -1,5 +1,7 @@
 import { kanaToRomaji } from "@/lib/kana-romaji";
 import type { Exercise } from "@/content/schema";
+import { dutchNorm } from "@/lib/grading-nl";
+import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/languages";
 
 export type ExerciseKind = Exercise["kind"];
 
@@ -301,6 +303,16 @@ function englishNorm(s: string): string {
     .trim();
 }
 
+/**
+ * Non-Japanese normalizer per UI language. Adding a language's grading
+ * later: write its normalizer (mirroring `englishNorm`'s pipeline shape),
+ * add one entry here.
+ */
+const NORMALIZERS: Partial<Record<LanguageCode, (s: string) => string>> = {
+  en: englishNorm,
+  nl: dutchNorm,
+};
+
 /* ------------------------------------------------------------------ */
 /* Japanese normalisation                                             */
 /* ------------------------------------------------------------------ */
@@ -456,19 +468,20 @@ export type Grade = { ok: boolean; note?: string };
 export function gradeAnswer(
   userAnswer: string,
   ref: Exercise["answer"],
-  opts: { blanks?: boolean; allowCasual?: boolean } = {},
+  opts: { blanks?: boolean; allowCasual?: boolean; lang?: LanguageCode } = {},
 ): Grade {
   const typed = userAnswer.trim();
   if (!typed) return { ok: false };
   const blanks = opts.blanks ?? false;
   const alternatives = refs(ref, blanks);
   const typedBlanks = blanks ? typed.replace(/\s*[/,、]\s*/g, " ") : typed;
+  const normalize = NORMALIZERS[opts.lang ?? DEFAULT_LANGUAGE] ?? englishNorm;
 
   for (const r of alternatives) {
     // Single words ("kirin") carry no grammar to recognise them as Japanese,
     // so they're compared both ways; so is anything the learner typed in kana.
     const japanese = looksJapanese(r) || KANA_OR_KANJI.test(typed) || !/\s/.test(r.trim());
-    if (!looksJapanese(r) && englishNorm(typedBlanks) === englishNorm(r)) return { ok: true };
+    if (!looksJapanese(r) && normalize(typedBlanks) === normalize(r)) return { ok: true };
     if (japanese) {
       for (const particles of [false, true]) {
         if (japaneseNorm(typedBlanks, particles) === japaneseNorm(r, particles))
@@ -498,13 +511,21 @@ export function gradeAnswer(
 }
 
 /** Fill-in-the-blank and multiple choice. */
-export function isCorrect(userAnswer: string, ref: Exercise["answer"]): boolean {
-  return gradeAnswer(userAnswer, ref, { blanks: true }).ok;
+export function isCorrect(
+  userAnswer: string,
+  ref: Exercise["answer"],
+  lang?: LanguageCode,
+): boolean {
+  return gradeAnswer(userAnswer, ref, { blanks: true, lang }).ok;
 }
 
 /** Translations and other free-form answers. */
-export function isLenientlyCorrect(userAnswer: string, ref: Exercise["answer"]): boolean {
-  return gradeAnswer(userAnswer, ref, { allowCasual: true }).ok;
+export function isLenientlyCorrect(
+  userAnswer: string,
+  ref: Exercise["answer"],
+  lang?: LanguageCode,
+): boolean {
+  return gradeAnswer(userAnswer, ref, { allowCasual: true, lang }).ok;
 }
 
 /** Multiple choice: the picked option must be the listed answer itself (options can differ by one long vowel). */
