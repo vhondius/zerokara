@@ -1,0 +1,76 @@
+import { plural } from "./index";
+import type { AreaDict } from "./index";
+
+export const review: AreaDict = {
+  en: {
+    pageTitle: "Review",
+    pageDesc: "Spaced review for vocabulary, hiragana, and katakana you've already learned.",
+    cardsToday: (v) => `${v.cards} ${plural(Number(v.cards), "card", "cards")} today — ${v.due} due, ${v.fresh} new.`,
+    newCardsZero: "New cards are set to 0 per day. Change this in Settings → Study.",
+    limitReached: (v) =>
+      `You've reached today's limit. ${v.n} ${v.n === 1 ? "card is" : "cards are"} waiting and more open tomorrow. You can raise the limit in Settings → Study.`,
+    ratingAgain: "Again",
+    ratingAgainHint: "Didn't recall",
+    ratingHard: "Hard",
+    ratingHardHint: "Struggled",
+    ratingGood: "Good",
+    ratingGoodHint: "Recalled",
+    ratingEasy: "Easy",
+    ratingEasyHint: "Instant",
+    defaultEmptyMessage: "Nothing due for review right now — check back later.",
+    strokeCount: (v) => `${v.n} ${plural(Number(v.n), "stroke", "strokes")}`,
+    introducedIn: "Introduced in",
+    previousCard: "← Previous card",
+    sessionComplete: "Session complete",
+    reviewedSummary: (v) =>
+      `You reviewed ${v.reviewed} ${plural(Number(v.reviewed), "card", "cards")}: ${v.again} ${v.againLabel} · ${v.hard} ${v.hardLabel} · ${v.good} ${v.goodLabel} · ${v.easy} ${v.easyLabel}.`,
+    startAnotherSession: "Start another session",
+    cardCounter: (v) => `Card ${v.i} / ${v.total}`,
+    goToLesson: "Go to lesson",
+    tapToReveal: "Tap the card to reveal",
+    howWellRecall: "How well did you recall it?",
+    rateInstructions: (v) => `Rate: 1 ${v.again} · 2 ${v.hard} · 3 ${v.good} · 4 ${v.easy}`,
+    spaceEnterReveals: "Space / Enter reveals",
+    rateGroupLabel: "Rate your recall",
+    ratingAria: (v) => `${v.label} — ${v.hint}. Keyboard shortcut ${v.key}.`,
+    flipAriaFlipped: (v) =>
+      `Card showing answer ${v.back} for ${v.front}. Rate your recall using the buttons below.`,
+    flipAriaUnflipped: (v) => `Card showing ${v.front}. Activate to reveal the answer.`,
+  },
+  nl: {
+    pageTitle: "Herhalen",
+    pageDesc: "Herhaling met spreiding voor woordenschat, hiragana en katakana die je al hebt geleerd.",
+    cardsToday: (v) =>
+      `${v.cards} ${plural(Number(v.cards), "kaart", "kaarten")} vandaag — ${v.due} te herhalen, ${v.fresh} nieuw.`,
+    newCardsZero: "Nieuwe kaarten zijn ingesteld op 0 per dag. Wijzig dit in Instellingen → Studie.",
+    limitReached: (v) =>
+      `Je hebt de limiet van vandaag bereikt. ${v.n} ${plural(Number(v.n), "kaart wacht", "kaarten wachten")} en er komen er morgen meer open. Je kunt de limiet verhogen in Instellingen → Studie.`,
+    ratingAgain: "Opnieuw",
+    ratingAgainHint: "Niet herinnerd",
+    ratingHard: "Moeilijk",
+    ratingHardHint: "Moeite mee",
+    ratingGood: "Goed",
+    ratingGoodHint: "Herinnerd",
+    ratingEasy: "Makkelijk",
+    ratingEasyHint: "Direct",
+    defaultEmptyMessage: "Niets te herhalen op dit moment — kom later terug.",
+    strokeCount: (v) => `${v.n} ${plural(Number(v.n), "streek", "streken")}`,
+    introducedIn: "Geïntroduceerd in",
+    previousCard: "← Vorige kaart",
+    sessionComplete: "Sessie afgerond",
+    reviewedSummary: (v) =>
+      `Je hebt ${v.reviewed} ${plural(Number(v.reviewed), "kaart", "kaarten")} herhaald: ${v.again} ${v.againLabel} · ${v.hard} ${v.hardLabel} · ${v.good} ${v.goodLabel} · ${v.easy} ${v.easyLabel}.`,
+    startAnotherSession: "Begin een nieuwe sessie",
+    cardCounter: (v) => `Kaart ${v.i} / ${v.total}`,
+    goToLesson: "Naar de les",
+    tapToReveal: "Tik op de kaart om te onthullen",
+    howWellRecall: "Hoe goed herinnerde je het?",
+    rateInstructions: (v) => `Beoordeel: 1 ${v.again} · 2 ${v.hard} · 3 ${v.good} · 4 ${v.easy}`,
+    spaceEnterReveals: "Spatie / Enter onthult",
+    rateGroupLabel: "Beoordeel je herinnering",
+    ratingAria: (v) => `${v.label} — ${v.hint}. Toetsenbordsnelkoppeling ${v.key}.`,
+    flipAriaFlipped: (v) =>
+      `Kaart toont het antwoord ${v.back} voor ${v.front}. Beoordeel je herinnering met de knoppen hieronder.`,
+    flipAriaUnflipped: (v) => `Kaart toont ${v.front}. Activeer om het antwoord te onthullen.`,
+  },
+};

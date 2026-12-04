@@ -18,6 +18,9 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 import { useCoarsePointer } from "@/hooks/use-coarse-pointer";
 import { shortcutTargetOk } from "@/lib/shortcuts";
 import type { VocabDirection } from "./VocabFlashcards";
+import { t, useT } from "@/lib/i18n";
+import { review as dict } from "@/lib/i18n/review";
+import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/languages";
 
 /** One card in a review session, for any deck (kana, kanji, vocabulary). */
 export type ReviewCard = {
@@ -37,14 +40,18 @@ export type ReviewCard = {
 };
 
 /** Review cards for kana and kanji practice. */
-export function kanaReviewCards(entries: KanaEntry[], itemType: SrsItemType): ReviewCard[] {
+export function kanaReviewCards(
+  entries: KanaEntry[],
+  itemType: SrsItemType,
+  lang: LanguageCode = DEFAULT_LANGUAGE,
+): ReviewCard[] {
   return entries.map((card) => ({
     id: card.char,
     itemType,
     front: <span className="jp text-8xl text-foreground">{card.char}</span>,
     back: (
       <span className="flex flex-col items-center gap-2">
-        <span className="font-display text-5xl text-accent">{entryAnswer(card)}</span>
+        <span className="font-display text-5xl text-accent">{entryAnswer(card, lang)}</span>
         {entryReadings(card) ? (
           <span className="jp text-base text-muted-foreground">{entryReadings(card)}</span>
         ) : null}
@@ -56,12 +63,12 @@ export function kanaReviewCards(entries: KanaEntry[], itemType: SrsItemType): Re
       </span>
     ),
     frontLabel: card.char,
-    backLabel: entryAnswer(card),
+    backLabel: entryAnswer(card, lang),
     lessonHref: { bookId: card.bookId, unitId: card.unitId },
-    footerLeft: `${card.stroke_count} stroke${card.stroke_count === 1 ? "" : "s"}`,
+    footerLeft: t(dict, lang, "strokeCount", { n: card.stroke_count }),
     footerRight: (
       <>
-        Introduced in{" "}
+        {t(dict, lang, "introducedIn")}{" "}
         <span className="text-foreground">
           {card.unitLabel} — {card.unitTitle}
         </span>
@@ -90,7 +97,11 @@ export function kanaReviewCards(entries: KanaEntry[], itemType: SrsItemType): Re
  * on the back — or, when `mixedDirection` is on, about half the cards (chosen
  * randomly per session) ask for the Japanese word given its English meaning.
  */
-export function vocabReviewCards(words: VocabEntry[], mixedDirection: boolean): ReviewCard[] {
+export function vocabReviewCards(
+  words: VocabEntry[],
+  mixedDirection: boolean,
+  lang: LanguageCode = DEFAULT_LANGUAGE,
+): ReviewCard[] {
   return words.map((w) => {
     const face = w.kanji || w.kana;
     const direction: VocabDirection =
@@ -119,7 +130,7 @@ export function vocabReviewCards(words: VocabEntry[], mixedDirection: boolean): 
       footerLeft: w.theme,
       footerRight: (
         <>
-          Introduced in{" "}
+          {t(dict, lang, "introducedIn")}{" "}
           <span className="text-foreground">
             {w.unitLabel} — {w.unitTitle}
           </span>
@@ -154,36 +165,36 @@ export function vocabReviewCards(words: VocabEntry[], mixedDirection: boolean): 
 
 const RATINGS: {
   value: SrsRating;
-  label: string;
-  hint: string;
+  labelKey: string;
+  hintKey: string;
   key: string;
   cls: string;
 }[] = [
   {
     value: "again",
-    label: "Again",
-    hint: "Didn't recall",
+    labelKey: "ratingAgain",
+    hintKey: "ratingAgainHint",
     key: "1",
     cls: "bg-destructive/10 text-destructive hover:bg-destructive/20 border-destructive/30",
   },
   {
     value: "hard",
-    label: "Hard",
-    hint: "Struggled",
+    labelKey: "ratingHard",
+    hintKey: "ratingHardHint",
     key: "2",
     cls: "bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 border-amber-500/30",
   },
   {
     value: "good",
-    label: "Good",
-    hint: "Recalled",
+    labelKey: "ratingGood",
+    hintKey: "ratingGoodHint",
     key: "3",
     cls: "bg-primary/10 text-primary hover:bg-primary/20 border-primary/30",
   },
   {
     value: "easy",
-    label: "Easy",
-    hint: "Instant",
+    labelKey: "ratingEasy",
+    hintKey: "ratingEasyHint",
     key: "4",
     cls: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 border-emerald-500/30",
   },
@@ -201,13 +212,14 @@ const MAX_REQUEUES = 2;
 export function ReviewFlashcards({
   cards,
   onRestart,
-  emptyMessage = "Nothing due for review right now — check back later.",
+  emptyMessage,
 }: {
   cards: ReviewCard[];
   onRestart?: () => void;
   emptyMessage?: string;
 }) {
   const { study } = useTheme();
+  const tr = useT(dict);
   const touch = useCoarsePointer();
   const [queue, setQueue] = useState<ReviewCard[]>(() => shuffle(cards));
   const [i, setI] = useState(0);
@@ -278,7 +290,7 @@ export function ReviewFlashcards({
           onClick={back}
           className="rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
         >
-          ← Previous card
+          {tr("previousCard")}
         </button>
       </div>
     ) : null;
@@ -316,7 +328,7 @@ export function ReviewFlashcards({
   if (queue.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border bg-card/40 p-8 text-center text-sm text-muted-foreground">
-        {emptyMessage}
+        {emptyMessage ?? tr("defaultEmptyMessage")}
       </div>
     );
   }
@@ -324,10 +336,19 @@ export function ReviewFlashcards({
   if (done) {
     return (
       <div className="rounded-lg border border-border bg-card shadow-sheet p-8 text-center">
-        <p className="font-display text-2xl text-foreground">Session complete</p>
+        <p className="font-display text-2xl text-foreground">{tr("sessionComplete")}</p>
         <p className="mt-2 text-sm text-muted-foreground">
-          You reviewed {reviewed} card{reviewed === 1 ? "" : "s"}: {tally.again} Again ·{" "}
-          {tally.hard} Hard · {tally.good} Good · {tally.easy} Easy.
+          {tr("reviewedSummary", {
+            reviewed,
+            again: tally.again,
+            againLabel: tr("ratingAgain"),
+            hard: tally.hard,
+            hardLabel: tr("ratingHard"),
+            good: tally.good,
+            goodLabel: tr("ratingGood"),
+            easy: tally.easy,
+            easyLabel: tr("ratingEasy"),
+          })}
         </p>
         {onRestart ? (
           <button
@@ -335,7 +356,7 @@ export function ReviewFlashcards({
             onClick={onRestart}
             className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            Start another session
+            {tr("startAnotherSession")}
           </button>
         ) : null}
         <div className="mt-2">{backButton}</div>
@@ -347,24 +368,29 @@ export function ReviewFlashcards({
     <div className="space-y-4">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span className="flex items-center gap-2">
-          Card {i + 1} / {queue.length}
+          {tr("cardCounter", { i: i + 1, total: queue.length })}
           {card!.report}
           <Link
             to="/learn/$bookId/$unitId"
             params={{ bookId: card!.lessonHref.bookId, unitId: card!.lessonHref.unitId }}
             className="text-muted-foreground underline hover:text-foreground"
           >
-            Go to lesson
+            {tr("goToLesson")}
           </Link>
         </span>
         <span>
           {touch
             ? flipped
-              ? "How well did you recall it?"
-              : "Tap the card to reveal"
+              ? tr("howWellRecall")
+              : tr("tapToReveal")
             : flipped
-              ? "Rate: 1 Again · 2 Hard · 3 Good · 4 Easy"
-              : "Space / Enter reveals"}
+              ? tr("rateInstructions", {
+                  again: tr("ratingAgain"),
+                  hard: tr("ratingHard"),
+                  good: tr("ratingGood"),
+                  easy: tr("ratingEasy"),
+                })
+              : tr("spaceEnterReveals")}
         </span>
       </div>
       {/* Keyed per card: a new card mounts face-down instead of fading out the next card's answer. */}
@@ -376,8 +402,8 @@ export function ReviewFlashcards({
         onClick={() => setFlipped((f) => !f)}
         aria-label={
           flipped
-            ? `Card showing answer ${card!.backLabel} for ${card!.frontLabel}. Rate your recall using the buttons below.`
-            : `Card showing ${card!.frontLabel}. Activate to reveal the answer.`
+            ? tr("flipAriaFlipped", { back: card!.backLabel, front: card!.frontLabel })
+            : tr("flipAriaUnflipped", { front: card!.frontLabel })
         }
         aria-pressed={flipped}
         className="group relative flex min-h-64 w-full items-center justify-center rounded-2xl border border-border bg-card shadow-sheet p-4 transition-[border-color,box-shadow,translate] hover:border-accent hover:shadow-lift active:translate-y-px"
@@ -401,22 +427,24 @@ export function ReviewFlashcards({
           <span className="text-right">{card!.footerRight}</span>
         </div>
       ) : null}
-      <div role="group" aria-label="Rate your recall" className="grid grid-cols-4 gap-2">
+      <div role="group" aria-label={tr("rateGroupLabel")} className="grid grid-cols-4 gap-2">
         {RATINGS.map((r) => (
           <button
             key={r.value}
             type="button"
             disabled={!flipped}
             onClick={() => rate(r.value)}
-            aria-label={`${r.label} — ${r.hint}. Keyboard shortcut ${r.key}.`}
+            aria-label={tr("ratingAria", { label: tr(r.labelKey), hint: tr(r.hintKey), key: r.key })}
             aria-keyshortcuts={r.key}
             className={`rounded-md border px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${r.cls}`}
           >
             <span className="block">
               {touch ? null : <span className="mr-1 text-[0.65rem] opacity-60">{r.key}</span>}
-              {r.label}
+              {tr(r.labelKey)}
             </span>
-            <span className="mt-0.5 block text-[0.65rem] font-normal opacity-70">{r.hint}</span>
+            <span className="mt-0.5 block text-[0.65rem] font-normal opacity-70">
+              {tr(r.hintKey)}
+            </span>
           </button>
         ))}
       </div>

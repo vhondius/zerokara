@@ -13,6 +13,8 @@ import {
   vocabReviewCards,
   type ReviewCard,
 } from "./ReviewFlashcards";
+import { useT } from "@/lib/i18n";
+import { review as dict } from "@/lib/i18n/review";
 
 /**
  * One blended Anki-style deck across vocabulary, hiragana, and katakana —
@@ -21,7 +23,8 @@ import {
  */
 export function ReviewPractice() {
   const completed = useCompletedUnits();
-  const { study } = useTheme();
+  const { study, language } = useTheme();
+  const t = useT(dict);
 
   const vocab = useMemo(
     () => allVocabulary().filter((w) => completed.has(`${w.bookId}:${w.unitId}`)),
@@ -42,9 +45,9 @@ export function ReviewPractice() {
   const [sessionKey, setSessionKey] = useState(0);
 
   const cards: ReviewCard[] = [
-    ...vocabReviewCards(vocabSession.cards, study.mixedDirection),
-    ...kanaReviewCards(hiraganaSession.cards, "kana"),
-    ...kanaReviewCards(katakanaSession.cards, "kana"),
+    ...vocabReviewCards(vocabSession.cards, study.mixedDirection, language),
+    ...kanaReviewCards(hiraganaSession.cards, "kana", language),
+    ...kanaReviewCards(katakanaSession.cards, "kana", language),
   ];
   const due = vocabSession.due + hiraganaSession.due + katakanaSession.due;
   const fresh = vocabSession.fresh + hiraganaSession.fresh + katakanaSession.fresh;
@@ -53,8 +56,8 @@ export function ReviewPractice() {
     due + fresh === 0
       ? undefined
       : due === 0 && study.newPerDay === 0
-        ? "New cards are set to 0 per day. Change this in Settings → Study."
-        : `You've reached today's limit. ${due + fresh} card${due + fresh === 1 ? " is" : "s are"} waiting and more open tomorrow. You can raise the limit in Settings → Study.`;
+        ? t("newCardsZero")
+        : t("limitReached", { n: due + fresh });
 
   return (
     <ColorScope color={SECTION_COLORS.review}>
@@ -63,13 +66,11 @@ export function ReviewPractice() {
           <span className="jp text-5xl text-accent">
             <Furigana text="復習" />
           </span>
-          <h1 className="font-display text-4xl text-foreground">Review</h1>
+          <h1 className="font-display text-4xl text-foreground">{t("pageTitle")}</h1>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Spaced review for vocabulary, hiragana, and katakana you've already learned.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("pageDesc")}</p>
         <p className="mt-4 text-xs text-muted-foreground">
-          {cards.length} card{cards.length === 1 ? "" : "s"} today — {due} due, {fresh} new.
+          {t("cardsToday", { cards: cards.length, due, fresh })}
         </p>
 
         <div className="mt-8">
