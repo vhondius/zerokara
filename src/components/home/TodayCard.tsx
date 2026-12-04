@@ -8,12 +8,15 @@ import { getState } from "@/lib/progress-store";
 import { allHiragana, allKatakana } from "@/lib/kana-index";
 import { allVocabulary, vocabId } from "@/lib/vocab-index";
 import { daysAway, planFor } from "@/lib/study-plan";
+import { useT } from "@/lib/i18n";
+import { home as dict } from "@/lib/i18n/home";
 
 const WELCOME_KEY = "zerokara.welcome.v1";
 const AWAY_DAYS = 7;
 
 /** First visit: what the course is and where to start. Dismissed for good once closed. */
 export function FirstRunCard() {
+  const t = useT(dict);
   const [show, setShow] = useState(false);
   useEffect(() => {
     try {
@@ -36,29 +39,27 @@ export function FirstRunCard() {
   return (
     <div className="mt-8 rounded-xl border border-accent/50 bg-card shadow-sheet p-5">
       <div className="flex items-start justify-between gap-4">
-        <p className="font-display text-xl text-foreground">How this works</p>
+        <p className="font-display text-xl text-foreground">{t("firstRunTitle")}</p>
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Dismiss"
+          aria-label={t("firstRunDismiss")}
           className="text-muted-foreground hover:text-foreground"
         >
           ✕
         </button>
       </div>
       <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-        <li>Start here: 5 short pre-lessons in romaji, then Lesson 1 teaches あいうえお.</li>
-        <li>Each unit is done when every exercise in it has been answered.</li>
-        <li>
-          Finish a book and pass its test to open the next one, or test out if you already know it.
-        </li>
+        <li>{t("firstRunLine1")}</li>
+        <li>{t("firstRunLine2")}</li>
+        <li>{t("firstRunLine3")}</li>
       </ul>
       <Link
         to="/learn"
         onClick={dismiss}
         className="mt-4 inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
       >
-        Start with Pre-lesson A →
+        {t("firstRunCta")}
       </Link>
     </div>
   );
@@ -70,6 +71,7 @@ export function FirstRunCard() {
  * both stay available.
  */
 export function TodayCard() {
+  const t = useT(dict);
   const { hydrated } = useProgressTick();
   const { study } = useTheme();
   if (!hydrated) return null;
@@ -91,8 +93,7 @@ export function TodayCard() {
   const answered =
     next && book ? state.units[`${book.id}:${next.id}`]?.exercise_results : undefined;
   const left = nextIds.filter((id) => !answered?.[id]).length;
-  const leftNote =
-    left > 0 && left < nextIds.length ? `${left} exercise${left === 1 ? "" : "s"} left` : null;
+  const leftNote = left > 0 && left < nextIds.length ? t("leftNote", { n: left }) : null;
 
   const plan = planFor(study.pattern);
   const away = daysAway();
@@ -107,7 +108,9 @@ export function TodayCard() {
         params={{ bookId: book.id, unitId: next.id }}
         className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
       >
-        {leftNote ? `Finish ${next.label}: ${leftNote}` : `Continue: ${next.label}`} →
+        {leftNote
+          ? t("finishWithNote", { label: next.label, leftNote })
+          : t("continueLabel", { label: next.label })}
       </Link>
     ) : book ? (
       <Link
@@ -115,7 +118,7 @@ export function TodayCard() {
         params={{ bookId: book.id }}
         className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
       >
-        Take the {book.title} test →
+        {t("takeBookTest", { title: book.title })}
       </Link>
     ) : null;
   const reviewLink =
@@ -124,7 +127,7 @@ export function TodayCard() {
         to="/review"
         className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
       >
-        Review {reviewTotal} card{reviewTotal === 1 ? "" : "s"} →
+        {t("reviewCards", { n: reviewTotal })}
       </Link>
     ) : null;
   // On a review day the lesson stays one tap away.
@@ -135,7 +138,9 @@ export function TodayCard() {
         params={{ bookId: book.id, unitId: next.id }}
         className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
       >
-        {leftNote ? `or finish ${next.label}: ${leftNote}` : `or continue ${next.label}`}
+        {leftNote
+          ? t("orFinish", { label: next.label, leftNote })
+          : t("orContinue", { label: next.label })}
       </Link>
     ) : null;
 
@@ -143,33 +148,40 @@ export function TodayCard() {
     <div className="mt-8 rounded-xl border border-border bg-card shadow-sheet p-5">
       {welcomeBack ? (
         <>
-          <p className="font-display text-xl text-foreground">Welcome back!</p>
+          <p className="font-display text-xl text-foreground">{t("welcomeBack")}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            It's been {away} days. {next ? `You were on ${next.label} — ${next.title}. ` : ""}
+            {t("awayDays", { n: away ?? 0 })}
+            {next ? t("wasOn", { label: next.label, title: next.title }) : ""}
             {reviewTotal > 0
-              ? `Start with a short review of ${reviewTotal} cards; the rest of the backlog comes back over the next few days.`
-              : "Pick up where you left off."}
+              ? t("startReview", { n: reviewTotal })
+              : t("pickUpWhereLeftOff")}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">{reviewLink ?? lessonLink}</div>
         </>
       ) : (
         <>
-          <p className="text-xs uppercase tracking-widest text-accent">Today</p>
+          <p className="text-xs uppercase tracking-widest text-accent">{t("todayLabel")}</p>
           <p className="mt-1 font-display text-xl text-foreground">
             {today === "review"
-              ? "Review day"
+              ? t("reviewDay")
               : today === "lesson"
-                ? "Lesson day"
-                : "Lesson and review"}
+                ? t("lessonDay")
+                : t("lessonAndReview")}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {today === "review"
-              ? `Strengthen what you've learned: ${reviewTotal} card${reviewTotal === 1 ? "" : "s"} ready.`
+              ? t("strengthen", { n: reviewTotal })
               : today === "lesson"
                 ? next
-                  ? `${leftNote ? "Finish" : "Next up:"} ${next.label} — ${next.title}.${leftNote ? ` ${leftNote}.` : ""}`
-                  : "Every unit is done — time for the book test."
-                : `${next ? `${leftNote ? "Finish" : "Next up:"} ${next.label}${leftNote ? ` (${leftNote})` : ""}. ` : ""}${reviewTotal} card${reviewTotal === 1 ? "" : "s"} to review.`}
+                  ? leftNote
+                    ? t("lessonFinish", { label: next.label, title: next.title, leftNote })
+                    : t("lessonNextUp", { label: next.label, title: next.title })
+                  : t("everyUnitDone")
+                : (next
+                    ? leftNote
+                      ? t("bothFinish", { label: next.label, leftNote })
+                      : t("bothNextUp", { label: next.label })
+                    : "") + t("cardsToReview", { n: reviewTotal })}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             {today === "review" ? reviewLink : lessonLink}
