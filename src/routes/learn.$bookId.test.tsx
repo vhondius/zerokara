@@ -16,6 +16,7 @@ import { useCompletedUnits } from "@/hooks/use-completed-units";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { ColorScope } from "@/components/theme/ColorScope";
 import { bookColor } from "@/lib/theme-colors";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { useT } from "@/lib/i18n";
 import { bookTest as dict } from "@/lib/i18n/book-test";
 
@@ -210,6 +211,7 @@ function TestRunner({
   onRetake: () => void;
 }) {
   const tr = useT(dict);
+  const { language } = useTheme();
   // Resume a saved attempt if there is one, so an accidental reload, back
   // swipe or Android killing the app doesn't lose the run.
   const [initial] = useState(() => {
@@ -372,7 +374,7 @@ function TestRunner({
                 >
                   <div className="flex items-baseline justify-between gap-4">
                     <span className="text-sm font-medium text-foreground">
-                      {kindLabel[it.exercise.kind] ?? it.exercise.kind}
+                      {kindLabel(it.exercise.kind, language)}
                     </span>
                     <span className="text-xs text-muted-foreground">{it.unit.label}</span>
                   </div>
@@ -425,7 +427,7 @@ function TestRunner({
       >
         <div className="flex items-baseline justify-between gap-4">
           <span className="text-sm font-medium text-foreground">
-            {kindLabel[current.exercise.kind] ?? current.exercise.kind}
+            {kindLabel(current.exercise.kind, language)}
           </span>
           <span className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">{current.unit.label}</span>
@@ -433,7 +435,7 @@ function TestRunner({
               sectionType="lesson_activities"
               itemType="exercise"
               itemId={current.exercise.id}
-              label={`${current.exercise.id} · ${kindLabel[current.exercise.kind] ?? current.exercise.kind}`}
+              label={`${current.exercise.id} · ${kindLabel(current.exercise.kind, language)}`}
               snapshot={current.exercise}
               context={{
                 bookId: book,

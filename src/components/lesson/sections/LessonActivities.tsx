@@ -16,21 +16,32 @@ import {
 } from "@/lib/grading";
 import { ReportButton } from "../ReportButton";
 import { SectionShell } from "./shared";
+import { useTheme } from "@/components/theme/ThemeProvider";
+import { t, useT } from "@/lib/i18n";
+import { lessonActivities as dict } from "@/lib/i18n/lesson-activities";
+import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/languages";
 
 type Data = Extract<Section, { type: "lesson_activities" }>;
 
-export const kindLabel: Record<string, string> = {
-  fill_blank: "Fill in the blank",
-  translate: "Translate",
-  matching: "Match",
-  multiple_choice: "Choose one",
-  writing_practice: "Write",
-  dialogue_translation: "Translate the dialogue",
-  reading_comprehension: "Reading",
-  mini_conversation: "Mini conversation",
+const KIND_KEYS: Record<string, string> = {
+  fill_blank: "kind_fill_blank",
+  translate: "kind_translate",
+  matching: "kind_matching",
+  multiple_choice: "kind_multiple_choice",
+  writing_practice: "kind_writing_practice",
+  dialogue_translation: "kind_dialogue_translation",
+  reading_comprehension: "kind_reading_comprehension",
+  mini_conversation: "kind_mini_conversation",
 };
 
+/** Display label for an exercise kind, e.g. "Fill in the blank". */
+export function kindLabel(kind: string, lang: LanguageCode = DEFAULT_LANGUAGE): string {
+  const key = KIND_KEYS[kind];
+  return key ? t(dict, lang, key) : kind;
+}
+
 export function LessonActivities({ section }: { section: Data }) {
+  const t = useT(dict);
   const { hydrated, results, completed } = useUnitProgress();
   const exercises = section.data.exercises;
   const answered = exercises.filter((ex) => results[ex.id]).length;
@@ -46,12 +57,12 @@ export function LessonActivities({ section }: { section: Data }) {
   };
 
   return (
-    <SectionShell eyebrow="Workbook" title={section.title}>
+    <SectionShell eyebrow={t("workbookEyebrow")} title={section.title}>
       {hydrated ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2 text-sm">
           <span className="text-foreground">
-            {answered} of {exercises.length} answered
-            {completed ? <span className="text-muted-foreground"> · unit complete</span> : null}
+            {t("answeredCount", { answered, total: exercises.length })}
+            {completed ? <span className="text-muted-foreground">{t("unitComplete")}</span> : null}
           </span>
           {firstOpen ? (
             <button
@@ -59,7 +70,7 @@ export function LessonActivities({ section }: { section: Data }) {
               onClick={jump}
               className="font-medium text-accent hover:underline"
             >
-              Jump to next unanswered ↓
+              {t("jumpToNext")}
             </button>
           ) : justCompleted ? (
             <button
@@ -71,7 +82,7 @@ export function LessonActivities({ section }: { section: Data }) {
               }
               className="font-medium text-accent hover:underline"
             >
-              See your result ↓
+              {t("seeYourResult")}
             </button>
           ) : null}
         </div>
@@ -103,6 +114,7 @@ export function useJustCompleted() {
 
 /** Closes the page when answering the last exercise completes the unit. */
 export function UnitDoneBanner() {
+  const t = useT(dict);
   const { bookId, unit, allExerciseIds } = useUnitContext();
   const { results } = useUnitProgress();
   const right = allExerciseIds.filter((id) => {
@@ -124,9 +136,9 @@ export function UnitDoneBanner() {
       >
         済
       </span>
-      <p className="font-display text-2xl text-foreground">{unit.label} done</p>
+      <p className="font-display text-2xl text-foreground">{t("unitDone", { label: unit.label })}</p>
       <p className="mt-1 text-sm text-muted-foreground">
-        {right} of {allExerciseIds.length} answered correctly.
+        {t("answeredCorrectly", { right, total: allExerciseIds.length })}
       </p>
       <div className="mt-3">
         {next ? (
@@ -135,7 +147,7 @@ export function UnitDoneBanner() {
             params={{ bookId, unitId: next.id }}
             className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            Next: {next.label} →
+            {t("nextUnit", { label: next.label })}
           </Link>
         ) : (
           <Link
@@ -143,7 +155,7 @@ export function UnitDoneBanner() {
             params={{ bookId }}
             className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            Take the Book Test →
+            {t("takeBookTestArrow")}
           </Link>
         )}
       </div>
@@ -152,6 +164,7 @@ export function UnitDoneBanner() {
 }
 
 function ExerciseItem({ exercise, index }: { exercise: Exercise; index: number }) {
+  const { language } = useTheme();
   const { hydrated, results, record } = useUnitProgress();
   const result = results[exercise.id];
 
@@ -162,14 +175,14 @@ function ExerciseItem({ exercise, index }: { exercise: Exercise; index: number }
     >
       <div className="flex items-baseline justify-between gap-4">
         <span className="text-sm font-medium text-foreground">
-          {index + 1}. {kindLabel[exercise.kind] ?? exercise.kind}
+          {index + 1}. {kindLabel(exercise.kind, language)}
         </span>
         <span className="flex items-center gap-2">
           <ReportButton
             sectionType="lesson_activities"
             itemType="exercise"
             itemId={exercise.id}
-            label={`${exercise.id} · ${kindLabel[exercise.kind] ?? exercise.kind}`}
+            label={`${exercise.id} · ${kindLabel(exercise.kind, language)}`}
             snapshot={exercise}
           />
         </span>
@@ -194,6 +207,7 @@ function ExerciseItem({ exercise, index }: { exercise: Exercise; index: number }
 /** Picture, prompt and hint shown above an exercise's answer input. */
 /** `answered`: the hiragana over the prompt's kanji shows only then, as it may be the answer. */
 export function ExercisePrompt({ exercise, answered }: { exercise: Exercise; answered: boolean }) {
+  const t = useT(dict);
   return (
     <>
       {exercise.image_ref ? (
@@ -209,25 +223,28 @@ export function ExercisePrompt({ exercise, answered }: { exercise: Exercise; ans
         </p>
       ) : null}
       {exercise.hint ? (
-        <p className="mt-1 text-xs text-muted-foreground">Hint: {exercise.hint}</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {t("hintLabel", { hint: exercise.hint })}
+        </p>
       ) : null}
     </>
   );
 }
 
 export function StatusBadge({ result }: { result: ExerciseResult }) {
+  const t = useT(dict);
   const map: Record<string, { label: string; cls: string }> = {
     correct: {
-      label: "✓ Correct",
+      label: t("statusCorrect"),
       cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
     },
-    incorrect: { label: "✗ Incorrect", cls: "bg-destructive/15 text-destructive" },
+    incorrect: { label: t("statusIncorrect"), cls: "bg-destructive/15 text-destructive" },
     "self-correct": {
-      label: "✓ Correct (you)",
+      label: t("statusSelfCorrect"),
       cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
     },
-    "self-incorrect": { label: "✗ Incorrect (you)", cls: "bg-destructive/15 text-destructive" },
-    done: { label: "Done", cls: "bg-accent/15 text-accent" },
+    "self-incorrect": { label: t("statusSelfIncorrect"), cls: "bg-destructive/15 text-destructive" },
+    done: { label: t("statusDone"), cls: "bg-accent/15 text-accent" },
   };
   const m = map[result.status] ?? map.done;
   return (
@@ -257,6 +274,7 @@ type InputProps = {
 
 /** Replaces a variant's Check/Resubmit button once `locked` has a result — renders nothing without `onAdvance` (pure review). */
 function AdvanceButton({ label, onAdvance }: { label?: string; onAdvance?: () => void }) {
+  const t = useT(dict);
   if (!onAdvance) return null;
   return (
     // Takes focus when it appears, so Enter (or a hardware keyboard) moves on.
@@ -266,7 +284,7 @@ function AdvanceButton({ label, onAdvance }: { label?: string; onAdvance?: () =>
       onClick={onAdvance}
       className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
     >
-      {label ?? "Next question"}
+      {label ?? t("nextQuestion")}
     </button>
   );
 }
@@ -281,6 +299,7 @@ function GradeToggle({
   result: ExerciseResult;
   onFlip: (status: ExerciseStatus) => void;
 }) {
+  const t = useT(dict);
   if (result.status === "done") return null;
   const positive = isPositive(result.status);
   return (
@@ -288,9 +307,9 @@ function GradeToggle({
       type="button"
       onClick={() => onFlip(positive ? "self-incorrect" : "self-correct")}
       className="rounded border border-input bg-background px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
-      title="The auto-grader is best-effort — flip it if it guessed wrong."
+      title={t("autoGraderTitle")}
     >
-      {positive ? "Actually, I missed it" : "Actually, I got it right"}
+      {positive ? t("actuallyMissedIt") : t("actuallyGotItRight")}
     </button>
   );
 }
@@ -412,6 +431,7 @@ function MultipleChoice({
   advanceLabel,
   onAdvance,
 }: InputProps) {
+  const t = useT(dict);
   const options = exercise.options ?? [];
   const chosen = result?.answer;
   const done = locked && !!result;
@@ -449,7 +469,7 @@ function MultipleChoice({
           <StatusBadge result={result} />
           {result.status === "incorrect" ? (
             <span className="text-xs text-muted-foreground">
-              Answer:{" "}
+              {t("answerLabel")}
               <span className="text-foreground">
                 <Furigana text={answerAsString(exercise.answer)} />
               </span>
@@ -474,6 +494,8 @@ function TextAnswer({
   advanceLabel,
   onAdvance,
 }: InputProps & { mode: "exact" | "lenient"; multiline?: boolean }) {
+  const t = useT(dict);
+  const { language } = useTheme();
   const [value, setValue] = useState(result?.answer ?? "");
   const done = locked && !!result;
   // "Isu ___ terebi ___ aida" with answer "to / no": one box per blank,
@@ -492,7 +514,7 @@ function TextAnswer({
       onRecord(value, "done");
       return;
     }
-    const ok = mode === "exact" ? isCorrect(value, exercise.answer) : lenientGrade(value).ok;
+    const ok = mode === "exact" ? isCorrect(value, exercise.answer, language) : lenientGrade(value).ok;
     onRecord(value, ok ? "correct" : "incorrect");
   };
 
@@ -500,6 +522,7 @@ function TextAnswer({
   function lenientGrade(answer: string) {
     return gradeAnswer(answer, exercise.answer, {
       allowCasual: !/polite|keigo|formal/i.test(exercise.prompt ?? ""),
+      lang: language,
     });
   }
   const casualNote =
@@ -515,7 +538,7 @@ function TextAnswer({
             value={value}
             onChange={(e) => setValue(e.target.value)}
             disabled={done}
-            placeholder="Translate the whole exchange, one line per turn."
+            placeholder={t("translateExchangePlaceholder")}
             rows={4}
             className="jp w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent disabled:opacity-70"
           />
@@ -535,8 +558,8 @@ function TextAnswer({
               }}
               disabled={done}
               autoFocus={locked && !result && i === 0}
-              placeholder={`Blank ${i + 1}`}
-              aria-label={`Blank ${i + 1}`}
+              placeholder={t("blankPlaceholder", { n: i + 1 })}
+              aria-label={t("blankPlaceholder", { n: i + 1 })}
               className="jp min-w-0 flex-1 basis-24 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent disabled:opacity-70"
             />
           ))
@@ -550,7 +573,7 @@ function TextAnswer({
             }}
             disabled={done}
             autoFocus={locked && !result}
-            placeholder="Your answer"
+            placeholder={t("yourAnswerPlaceholder")}
             className="jp min-w-0 flex-1 basis-40 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent disabled:opacity-70"
           />
         )}
@@ -562,7 +585,7 @@ function TextAnswer({
             onClick={submit}
             className={`rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 ${multiline ? "self-start" : ""}`}
           >
-            {result ? "Resubmit" : "Check"}
+            {result ? t("resubmitButton") : t("checkButton")}
           </button>
         )}
       </div>
@@ -575,11 +598,11 @@ function TextAnswer({
           </div>
           <div className="mt-2 grid gap-1 text-xs md:grid-cols-2">
             <div>
-              <span className="text-muted-foreground">Your answer:</span>{" "}
+              <span className="text-muted-foreground">{t("yourAnswerLabel")}</span>{" "}
               <span className="jp text-foreground">{result.answer}</span>
             </div>
             <div>
-              <span className="text-muted-foreground">Reference:</span>{" "}
+              <span className="text-muted-foreground">{t("referenceLabel")}</span>{" "}
               <span className="jp text-foreground">
                 <Furigana text={answerAsString(exercise.answer) || "—"} />
               </span>
@@ -595,6 +618,8 @@ function TextAnswer({
 /* ---------- multi-part answers ---------- */
 
 function PartsAnswer({ exercise, result, onRecord, locked, advanceLabel, onAdvance }: InputProps) {
+  const t = useT(dict);
+  const { language } = useTheme();
   const parts = exercise.parts ?? [];
   const initial: Record<number, string> = useMemo(() => {
     if (!result?.answer) return {};
@@ -609,7 +634,7 @@ function PartsAnswer({ exercise, result, onRecord, locked, advanceLabel, onAdvan
 
   const submit = () => {
     if (!parts.some((_, i) => (values[i] ?? "").trim())) return;
-    const allRight = parts.every((p, i) => isLenientlyCorrect(values[i] ?? "", p.answer));
+    const allRight = parts.every((p, i) => isLenientlyCorrect(values[i] ?? "", p.answer, language));
     onRecord(JSON.stringify(values), allRight ? "correct" : "incorrect");
   };
 
@@ -617,7 +642,7 @@ function PartsAnswer({ exercise, result, onRecord, locked, advanceLabel, onAdvan
     <div className="space-y-3">
       <ol className="space-y-3">
         {parts.map((part, i) => {
-          const partOk = result ? isLenientlyCorrect(values[i] ?? "", part.answer) : false;
+          const partOk = result ? isLenientlyCorrect(values[i] ?? "", part.answer, language) : false;
           return (
             <li
               key={i}
@@ -631,7 +656,7 @@ function PartsAnswer({ exercise, result, onRecord, locked, advanceLabel, onAdvan
                 value={values[i] ?? ""}
                 onChange={(e) => setValues((v) => ({ ...v, [i]: e.target.value }))}
                 disabled={done}
-                placeholder="Your answer"
+                placeholder={t("yourAnswerPlaceholder")}
                 className="jp mt-2 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent disabled:opacity-70"
               />
               {result ? (
@@ -641,9 +666,9 @@ function PartsAnswer({ exercise, result, onRecord, locked, advanceLabel, onAdvan
                       partOk ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"
                     }
                   >
-                    {partOk ? "Correct" : "Incorrect"}
+                    {partOk ? t("correctLabel") : t("incorrectLabel")}
                   </span>
-                  <span className="text-muted-foreground"> · Reference: </span>
+                  <span className="text-muted-foreground">{t("referenceInline")}</span>
                   <span className="jp text-foreground">
                     <Furigana text={answerAsString(part.answer)} />
                   </span>
@@ -662,7 +687,7 @@ function PartsAnswer({ exercise, result, onRecord, locked, advanceLabel, onAdvan
             onClick={submit}
             className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            {result ? "Resubmit" : "Check"}
+            {result ? t("resubmitButton") : t("checkButton")}
           </button>
         )}
         {result ? <StatusBadge result={result} /> : null}
@@ -707,6 +732,7 @@ function shuffled<T>(items: T[]): T[] {
 }
 
 function Matching({ exercise, result, onRecord, locked, advanceLabel, onAdvance }: InputProps) {
+  const t = useT(dict);
   const { pairs, keys, values } = useMemo(() => parseMatching(exercise), [exercise]);
   const shuffledValues = useMemo(() => shuffled(values), [values]);
   // Which answer tile each item holds (by tile index: answers can repeat, e.g. "wo").
@@ -734,9 +760,7 @@ function Matching({ exercise, result, onRecord, locked, advanceLabel, onAdvance 
 
   if (pairs.length === 0) {
     return (
-      <p className="text-xs italic text-muted-foreground">
-        Couldn't parse matching pairs from the answer key.
-      </p>
+      <p className="text-xs italic text-muted-foreground">{t("couldntParseMatching")}</p>
     );
   }
 
@@ -762,9 +786,7 @@ function Matching({ exercise, result, onRecord, locked, advanceLabel, onAdvance 
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-muted-foreground">
-        Tap an answer to fill the highlighted item. Tap a filled item to change it.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("matchingInstructions")}</p>
       <div className="grid gap-2">
         {keys.map((k, ki) => {
           const correctVal = pairs.find((p) => p.key === k)?.value ?? "";
@@ -797,11 +819,11 @@ function Matching({ exercise, result, onRecord, locked, advanceLabel, onAdvance 
                 ].join(" ")}
               >
                 {showState ? (right ? "✓ " : "✗ ") : null}
-                {chosen ?? (isTarget ? "tap an answer below" : "—")}
+                {chosen ?? (isTarget ? t("tapAnswerBelow") : t("matchingEmpty"))}
               </button>
               {showState && !right ? (
                 <span className="basis-full text-xs text-muted-foreground sm:basis-auto">
-                  answer:{" "}
+                  {t("matchingAnswerInline")}
                   <span className="jp text-foreground">
                     <Furigana text={correctVal} />
                   </span>
@@ -836,12 +858,12 @@ function Matching({ exercise, result, onRecord, locked, advanceLabel, onAdvance 
             disabled={!allChosen}
             className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
           >
-            {result ? "Resubmit" : "Check"}
+            {result ? t("resubmitButton") : t("checkButton")}
           </button>
         )}
         {!done && !allChosen ? (
           <span className="text-xs text-muted-foreground">
-            {keys.filter((k) => tiles[k] === undefined).length} left to match
+            {t("leftToMatch", { n: keys.filter((k) => tiles[k] === undefined).length })}
           </span>
         ) : null}
         {result ? <StatusBadge result={result} /> : null}
@@ -868,6 +890,7 @@ function WritingDone({
   result: ExerciseResult | undefined;
   onRecord: (answer: string, status: ExerciseStatus) => void;
 }) {
+  const t = useT(dict);
   const practice = kanaPracticeLink(exercise.prompt ?? "");
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -876,15 +899,13 @@ function WritingDone({
         onClick={() => onRecord("", "done")}
         className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
       >
-        {result ? "Marked done" : "Mark as done"}
+        {result ? t("markedDone") : t("markAsDone")}
       </button>
       {result ? <StatusBadge result={result} /> : null}
-      <span className="text-xs text-muted-foreground">
-        Writing practice — do it on paper, then mark done.
-      </span>
+      <span className="text-xs text-muted-foreground">{t("writingPracticeNote")}</span>
       {practice ? (
         <Link to={practice} className="text-xs text-accent underline-offset-2 hover:underline">
-          Practice {practice.endsWith("katakana") ? "katakana" : "hiragana"} →
+          {t("practiceScriptLink", { script: practice.endsWith("katakana") ? "katakana" : "hiragana" })}
         </Link>
       ) : null}
     </div>
@@ -903,6 +924,8 @@ function ReadingComprehension({
   advanceLabel,
   onAdvance,
 }: InputProps) {
+  const t = useT(dict);
+  const { language } = useTheme();
   const questions = exercise.questions ?? [];
   const initial: QAResults = useMemo(() => {
     if (!result?.answer) return {};
@@ -916,7 +939,7 @@ function ReadingComprehension({
   const done = locked && !!result;
 
   if (questions.length === 0) {
-    return <p className="text-xs italic text-muted-foreground">No questions provided.</p>;
+    return <p className="text-xs italic text-muted-foreground">{t("noQuestionsProvided")}</p>;
   }
 
   const setAnswer = (i: number, value: string) =>
@@ -926,7 +949,7 @@ function ReadingComprehension({
     const scored: QAResults = {};
     questions.forEach((q, i) => {
       const a = answers[i]?.answer ?? "";
-      scored[i] = { answer: a, ok: a.trim() ? isLenientlyCorrect(a, q.answer) : null };
+      scored[i] = { answer: a, ok: a.trim() ? isLenientlyCorrect(a, q.answer, language) : null };
     });
     setAnswers(scored);
     const anyAttempted = questions.some((_, i) => (scored[i]?.answer ?? "").trim());
@@ -955,7 +978,7 @@ function ReadingComprehension({
                   value={state?.answer ?? ""}
                   onChange={(e) => setAnswer(i, e.target.value)}
                   disabled={done}
-                  placeholder="Your answer"
+                  placeholder={t("yourAnswerPlaceholder")}
                   className="jp min-w-0 flex-1 basis-40 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent disabled:opacity-70"
                 />
               </div>
@@ -966,11 +989,10 @@ function ReadingComprehension({
                       state.ok ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"
                     }
                   >
-                    {state.ok ? "Correct" : "Incorrect"}
+                    {state.ok ? t("correctLabel") : t("incorrectLabel")}
                   </span>
                   <span className="text-muted-foreground">
-                    {" "}
-                    · Reference:{" "}
+                    {t("referenceInline")}
                     <span className="jp text-foreground">
                       <Furigana text={answerAsString(q.answer) || "—"} />
                     </span>
@@ -990,7 +1012,7 @@ function ReadingComprehension({
             onClick={submit}
             className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            {result ? "Resubmit" : "Check"}
+            {result ? t("resubmitButton") : t("checkButton")}
           </button>
         )}
         {result ? <StatusBadge result={result} /> : null}
@@ -1012,6 +1034,8 @@ function MiniConversation({
   advanceLabel,
   onAdvance,
 }: InputProps) {
+  const t = useT(dict);
+  const { language } = useTheme();
   const lines = exercise.lines ?? [];
   const direction = exercise.direction ?? "j-to-e";
   const isJtoE = direction === "j-to-e";
@@ -1028,7 +1052,7 @@ function MiniConversation({
   const done = locked && !!result;
 
   if (lines.length === 0) {
-    return <p className="text-xs italic text-muted-foreground">No conversation lines.</p>;
+    return <p className="text-xs italic text-muted-foreground">{t("noConversationLines")}</p>;
   }
 
   const submit = () => {
@@ -1043,7 +1067,7 @@ function MiniConversation({
     }
     const allRight = gradableIdx.every((i) => {
       const reference = isJtoE ? lines[i].english : lines[i].japanese;
-      return isLenientlyCorrect(values[i] ?? "", reference);
+      return isLenientlyCorrect(values[i] ?? "", reference, language);
     });
     onRecord(JSON.stringify(values), allRight ? "correct" : "incorrect");
   };
@@ -1053,7 +1077,7 @@ function MiniConversation({
       {/* The exercise prompt usually says this already; only fall back to it. */}
       {exercise.prompt ? null : (
         <p className="text-sm text-muted-foreground">
-          {isJtoE ? "Translate each line into English." : "Translate each line into Japanese."}
+          {isJtoE ? t("translateIntoEnglish") : t("translateIntoJapanese")}
         </p>
       )}
       <ol className="space-y-3">
@@ -1063,7 +1087,9 @@ function MiniConversation({
           const reference = isJtoE ? line.english : line.japanese;
           const hasReference = answerAsString(reference).trim().length > 0;
           const lineOk =
-            result && hasReference ? isLenientlyCorrect(values[i] ?? "", reference) : false;
+            result && hasReference
+              ? isLenientlyCorrect(values[i] ?? "", reference, language)
+              : false;
           return (
             <li
               key={i}
@@ -1082,7 +1108,9 @@ function MiniConversation({
                 value={values[i] ?? ""}
                 onChange={(e) => setValues((v) => ({ ...v, [i]: e.target.value }))}
                 disabled={done}
-                placeholder={isJtoE ? "English translation" : "Japanese translation"}
+                placeholder={
+                  isJtoE ? t("englishTranslationPlaceholder") : t("japaneseTranslationPlaceholder")
+                }
                 className={`mt-2 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent disabled:opacity-70 ${!isJtoE ? "jp" : ""}`}
               />
               {result && hasReference ? (
@@ -1092,9 +1120,9 @@ function MiniConversation({
                       lineOk ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"
                     }
                   >
-                    {lineOk ? "Correct" : "Incorrect"}
+                    {lineOk ? t("correctLabel") : t("incorrectLabel")}
                   </span>
-                  <span className="text-muted-foreground"> · Reference: </span>
+                  <span className="text-muted-foreground">{t("referenceInline")}</span>
                   <span className={`text-foreground ${isJtoE ? "" : "jp"}`}>
                     <Furigana text={answerAsString(reference)} />
                   </span>
@@ -1113,7 +1141,7 @@ function MiniConversation({
             onClick={submit}
             className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            {result ? "Resubmit" : "Check"}
+            {result ? t("resubmitButton") : t("checkButton")}
           </button>
         )}
         {result ? <StatusBadge result={result} /> : null}
