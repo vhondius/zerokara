@@ -1,7 +1,7 @@
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/languages";
 
-export type Vars = Record<string, string | number>;
+export type Vars = Record<string, string | number | boolean>;
 export type Dict = Record<string, string | ((vars: Vars) => string)>;
 /** One feature area's strings, keyed by language. Every language must be present — add a new entry here when `LanguageCode` grows. */
 export type AreaDict = Record<LanguageCode, Dict>;
