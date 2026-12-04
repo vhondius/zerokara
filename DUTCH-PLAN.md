@@ -1,0 +1,139 @@
+# Dutch-medium language pack for Zerokara (built for multi-language extensibility)
+
+## Context
+The user wants a full Dutch version of Zerokara: not just translated UI chrome, but lesson content translated to Dutch and exercise grading that natively accepts Dutch answers (e.g. typing "half drie" for a time exercise). Packaging: **one APK**, Dutch is an in-app Settings toggle, not a separate app build.
+
+**Explicit requirement:** the structure must make adding a *future* language pack (French, German, ...) cheap — done by the dev team, not end users. Every piece below is designed so "add language X" means "add one registry entry + fill in data," not "hunt down every `en`/`nl` literal across the codebase."
+
+This is a large, multi-session effort (~55,000 words of content, ~90 UI-chrome files, a new grading module per language). The plan is phased so each phase ships something independently testable. **Flag any genuinely uncertain translation to the user rather than guessing** — see Phase 5's ledger.
+
+Facts below were re-verified directly against current file contents (`ThemeProvider.tsx`, `grading.ts`, `__root.tsx`) before writing this plan, on top of two research passes + one design pass earlier this session.
+
+## Cross-cutting architecture: one language registry, everything else derives from it
+
+**New file: `src/lib/languages.ts`** — the single source of truth every other layer imports from (UI chrome, content schema, grading). Nothing else re-declares a language union locally.
+
+```ts
+export type LanguageCode = "en" | "nl"; // adding a language: extend this union, here only
+export const LANGUAGES: { code: LanguageCode; label: string }[] = [
+  { code: "en", label: "English" },
+  { code: "nl", label: "Nederlands" },
+];
+export const DEFAULT_LANGUAGE: LanguageCode = "en";
+```
+
+**Design tradeoff, stated explicitly:** `LanguageCode` stays a closed TS union rather than an open `string`. Since language packs are added by the dev team (not user-supplied), a closed union registered in exactly one place gets TypeScript to flag every place a new language needs attention — a dictionary `satisfies Record<LanguageCode, Dict>` fails to compile if a new code is added without a matching entry; same for a normalizer registry. A fully dynamic/open string would let a language "exist" without the compiler ever telling you where its translations are still missing. One edit (this file) plus compiler-driven discovery of every other required edit is the right shape for "easy to add, hard to add *incompletely* unnoticed."
+
+This registry drives four things, each described in its own phase below, but all following the same shape — **a lookup keyed by `LanguageCode`, with an explicit English fallback when an entry is missing** (so a new, partially-filled-in language degrades to English per-string/per-field rather than rendering blank or crashing):
+1. UI chrome dictionaries (Phase 1)
+2. Grading normalizers (Phase 2)
+3. Content translation maps (Phase 4)
+4. The Settings language picker's rendered options (Phase 1) — maps over `LANGUAGES`, so a new entry just appears, no `SettingsDialog.tsx` layout change needed.
+
+## Other architecture decisions
+1. **`language: LanguageCode` lives flat in `ThemeState`** (`src/components/theme/ThemeProvider.tsx`), not nested — consistent with `dark`/`textSize`, both needing pre-paint bootstrap handling, unlike the nested `StudySettings` cluster.
+2. **Hand-rolled `t()`/`plural()` for UI chrome, not a library.** `package.json` has zero i18n deps and a generally minimal dependency list. ~30-40 lines covers "N languages, simple singular/plural rule, no locale routing."
+3. **Multi-branch conditional sentences translate at the branch level**, not as one templated string with a boolean spliced in — sentence structure diverges across languages; a single interpolated template breaks under translation.
+4. **Content translation is a generic map, not named per-language fields.** Every translatable field gets one sibling: `translations?: Partial<Record<LanguageCode, string>>` (e.g. `english: z.string(), translations: z.record(z.string(), z.string()).optional()`), not `dutch?: string` + later `french?: string` + ... . Adding a language to *existing already-partially-translated* content is then "fill in `translations.fr` on each field," not a schema migration. Avoids duplicating ~10k lines of non-translatable structural JSON per book per language (ruled out a parallel `jfz-1.nl.json` file approach for the same reason).
+5. **Grading moves from content-sniffing to an explicit `lang` parameter, dispatched through a normalizer registry.** Today `gradeAnswer()` (confirmed: `src/lib/grading.ts:456`, `opts: { blanks?: boolean; allowCasual?: boolean }`) picks English vs. Japanese normalization by sniffing the reference string (`looksJapanese()`, line 313) — works for Japanese/English (distinct scripts) but not reliably across English/Dutch/future-languages (shared alphabet, loanwords). Add `lang?: LanguageCode` to `opts`, default `"en"`, and dispatch via `NORMALIZERS[lang] ?? englishNorm` (a `Partial<Record<LanguageCode, Normalizer>>` map in a new `src/lib/grading-normalizers.ts`) rather than an if/else chain that grows with every language. Adding French grading later = write `frenchNorm()` + one registry line.
+6. **Dutch time-phrase handling is the one genuine correctness trap** for this specific language: Dutch "half drie" = 2:30 (half *toward* three) — reverse of English "half past three" = 3:30. `normalizeTimesNl()` must be written from the Dutch convention directly, never derived from the English table by substitution, with an explicit test proving "half drie" → 2:30. (Each future language will have its own such traps — this is why normalizers are per-language modules, not a shared parameterized template.)
+7. **NL/BE regional spelling table (British/American equivalent): out of scope for v1.** Flagged, not built.
+8. **English-anchored identity keys never switch language.** `vocab-index.ts`'s `vocabId()` and the corpus-wide synonym-grouping key in `vocabAnswers()` use the English gloss as a stable cross-word identity, not a display string — must stay anchored to English regardless of active language, or synonym grouping silently breaks for every language. Comment this explicitly in code.
+
+## Phase 0 — Language registry + `language` setting plumbing (no visible text yet)
+**Files:** `src/lib/languages.ts` (new, per above), `src/components/theme/ThemeProvider.tsx`, `src/routes/__root.tsx` (confirmed: `<html lang="en" suppressHydrationWarning>` is line 114).
+- `ThemeProvider.tsx` imports `LanguageCode`/`LANGUAGES`/`DEFAULT_LANGUAGE` from `languages.ts` — does not redeclare the union.
+- Add `language: LanguageCode` to `ThemeState` (line 17), default `DEFAULT_LANGUAGE` in `defaults` (line 87).
+- Sanitizer branch in `read()` (line 115+): validate against `LANGUAGES.map(l => l.code)`, fallback `DEFAULT_LANGUAGE`.
+- `setLanguage` callback (mirrors `setTextSize`, line 182), wired into the `value` memo (line 217) and `ThemeContextValue` (line 73).
+- Extend `themeBootstrapScript` (line 148-150, the literal pre-hydration `<script>` string) to also read `p.language` and set `document.documentElement.lang` synchronously, before paint.
+- `src/lib/notifications.ts`: deferred entirely to Phase 1 — adding a `getStoredLanguage()` helper with no caller yet would be dead code; it ships together with real Dutch reminder text instead.
+
+**Verify:** manually flip `zerokara.theme.v1` in devtools, reload with cache disabled, confirm `document.documentElement.lang` is correct pre-paint, no flash. No automated test yet — nothing branches on the value.
+
+## Phase 1 — UI chrome i18n infra + first visible batch
+**New files:** `src/lib/i18n/index.ts` — `t(lang, key, vars?)`, `plural(n, singular, plural)`, a `useT()` hook bound to `useTheme().language`. Lookup falls back to English when a key is missing for the active language (important once a 3rd language is added incrementally). Plus one dictionary file per feature area under `src/lib/i18n/` (`nav.ts`, `settings.ts`, `review.ts`, `home.ts`, ...), each typed `Record<LanguageCode, Dict>` (or `satisfies` that shape) so the compiler flags any feature-area dictionary missing an entry when a new language is registered.
+
+**Settings UI language picker:** renders by mapping over `LANGUAGES` (not two hardcoded `SegButton`s) — a new registry entry appears automatically.
+
+**Batch 1 (ships a real, visible milestone):**
+- `src/components/theme/SettingsDialog.tsx` — translate its own strings AND add the language picker, wired to `setLanguage`.
+- `src/routes/__root.tsx` — nav labels, `SITE_NAME`/`SITE_DESC`, 404/error pages.
+- `src/lib/notifications.ts` — add `getStoredLanguage()` (reads `localStorage` directly, same pattern as the bootstrap script, since this code runs outside React) together with real Dutch reminder text.
+
+**Remaining ~35 files (Phase 6, later):** sweep by directory — `src/routes/` rest → `src/components/theme/` rest → `home/` → `practice/` (incl. `ReviewFlashcards.tsx`'s hand-rolled pluralization and `TodayCard.tsx`'s nested-ternary sentences — convert to branch-level keys, not templated booleans) → `lesson/` → `reference|progress` → `hooks|lib` misc.
+**Leftover check:** grep heuristic per converted file (capitalized multi-word string literals) + a tracked checklist (reuse the Phase 5 ledger file).
+
+**Verify:** small `src/lib/i18n.test.ts` for `t()`/`plural()` (mirrors `grading.test.ts`'s plain-function style) including an English-fallback case. Manual: toggle language, walk Settings + nav + a notification preview, confirm Dutch renders, grep leftover-check clean.
+
+## Phase 2 — Grading normalizer registry + Dutch normalizer (independent of content; can run parallel to Phase 1)
+**New files:**
+- `src/lib/grading-normalizers.ts` — `export type Normalizer = (s: string) => string;` and `export const NORMALIZERS: Partial<Record<LanguageCode, Normalizer>> = { en: englishNorm, nl: dutchNorm };`. Adding a language's grading later = write its normalizer, add one line here.
+- `src/lib/grading-nl.ts` — Dutch number-word table (handles compound words, e.g. "eenentwintig" = 21, not two tokens like English), a Dutch elision table (e.g. "'t"→"het"; don't port the English contractions table structurally, Dutch doesn't have the same shape), and `normalizeTimesNl()` built from the Dutch half-hour convention directly. `dutchNorm()` mirrors `englishNorm()`'s pipeline shape (NFKC → lowercase → elisions → numbers → time → punctuation).
+
+**Changes:** `src/lib/grading.ts` — add `lang?: LanguageCode` to `gradeAnswer()`'s `opts` (confirmed signature at line 456), dispatch via `NORMALIZERS[lang ?? "en"] ?? englishNorm` when `!looksJapanese(r)`. Do **not** build a Dutch-direction (`d-to-j`) branch in `isTestable()` yet — no such exercise content exists until Phase 7+.
+
+**Verify:** `src/lib/grading-nl.test.ts` (mirrors `grading.test.ts`), with explicit cases proving `"half drie"` → `2:30` (not 3:30). Full `npx vitest run` must stay green (default `"en"` preserves existing behavior at all 3 current call sites).
+
+## Phase 3 — `vocab-index.ts` / `kana-index.ts` decoupling
+**Changes:** `src/lib/vocab-index.ts` — add `glossFor(word, lang)`: `lang === "en" ? word.english : (word.translations?.[lang] ?? word.english)` (falls back to English if that language's gloss isn't filled in yet — critical mid-rollout). Thread an optional `lang: LanguageCode` param through `vocabAnswers()`, default `"en"`. **Comment-annotate `vocabId()` and the `byGloss` grouping key as English-anchored, never localized** (architecture decision #8). Per-language gloss-splitting/pluralization helpers (Dutch's `glossAlternativesNl`/`countedNl`, and whatever a future language needs) are deferred to that language's content phase — don't build them before real content exists to test against.
+`src/lib/kana-index.ts` — `entryAnswer()` (currently `entry.romaji ?? entry.meaning ?? ""`) gets the same `lang`-aware fallback for the `meaning` branch once `KanjiEntrySchema` gains a `translations` map (Phase 4).
+`src/content/schema.ts` — add the vocab/kana-relevant `translations` fields now, so this phase compiles against them (full field list in Phase 4).
+
+**Verify:** `vocab-index.test.ts` stays green with no `lang` arg (default preserves current behavior); add cases passing `"nl"` once Phase 7 has real data, proving the English-fallback-when-missing path.
+
+## Phase 4 — Content schema + resolver (no translated prose yet)
+**Changes:** `src/content/schema.ts` — add `translations: z.record(z.string(), z.string()).optional()` next to every translatable field: `ExampleSchema.english`, `VocabWordSchema.english`/`.notes`, `KanaCharacterSchema.meaning`, `KanjiEntrySchema.meaning`, `GrammarPointSchema.title`/`.explanation`, `VerbConjugationFormSchema.english`, `VerbTableSchema.english`, `ReadingQuestionSchema.prompt`/`.answer`, `MiniConversationLineSchema.english`, `ExerciseSchema.prompt`/`.answer`/`.hint`/`.parts[].label`/`.answer`, section `title`s, `culture_clip`/`cool_tools`/`speaking_naturally`/`word_usage`/`special_usage`/`writing_points` body/notes fields, `vocabulary_groups.groups[].theme`, `BookSchema.title`. A field's `translations` map is keyed by `LanguageCode` (`{ nl: "...", fr: "..." }`), so adding a future language to already-Dutch-translated content never touches the schema again — just populate more map keys. **Exclude `UnitSchema.label`** (formulaic "Lesson 1" — handle via a UI-chrome template `t(lang, "unit.lesson", {n})`) and **`sentence_building.prompts`** (confirmed: romaji Japanese word-scramble pieces, not prose — a `translations` map here would generate false "needs translation" noise).
+
+**New file:** `src/content/localize.ts` — `pick(en: string, translations: Partial<Record<LanguageCode,string>> | undefined, lang: LanguageCode): string => lang === "en" ? en : (translations?.[lang] ?? en)`. **`registry.ts`'s `getBook`/`getUnit`/`orderedUnits` stay unchanged** — they keep returning the full multilingual object; resolution happens at the point of use via `pick()`.
+
+**Verify:** full `npx vitest run` stays green (additive optional schema fields only). New `src/content/localize.test.ts`: `pick("cat", undefined, "nl") === "cat"`, `pick("cat", { nl: "kat" }, "nl") === "kat"`, `pick("cat", { nl: "kat" }, "fr") === "cat"` (future-language fallback).
+
+## Phase 5 — Translation workflow + uncertainty ledger
+**New file:** `TRANSLATION-NOTES.md` (repo root) — a working ledger, not permanent documentation. Per flagged item: file/field or i18n key, English source, proposed translation, language, one-line reason it's uncertain. Reviewed with the user in batches, entries deleted once resolved — process state, not shipped data (doesn't become a schema field).
+
+**Batching order:**
+1. UI chrome (Phase 1 + 6) — smallest, fastest, most visible.
+2. Grading normalizer registry + Dutch normalizer (Phase 2) — parallel or right after; independently testable.
+3. Content, book-by-book, **Book 1 first** despite Book 2 being slightly smaller by raw line count (9,646 vs 8,332 lines) — Book 1 is what every user hits first and is the only book exercising the full pipeline (UI + content + grading) start-to-finish. Then Books 2 → 5 in course order.
+4. Within each book: pre-lesson/intro sections first → grammar explanations + section titles → vocab glosses → exercise prompts/answers/hints last.
+
+## Phase 6 — UI chrome: remaining ~35 files
+Continuation of Phase 1's directory sweep. Per file: extract strings to the matching dictionary (`Record<LanguageCode, Dict>`), convert pluralized/branching sentences to branch-level keys, grep leftover-check, cross off the ledger/checklist, flag uncertain phrasing.
+**Verify:** grep leftover-check + manual toggle-and-walk (no RTL/component test harness exists in this repo — confirmed, stays manual).
+
+## Phase 7 — Book 1 Dutch content + end-to-end grading wiring (first full vertical slice)
+- Fill `translations.nl` fields in `src/content/books/jfz-1.json` per Phase 4's schema and Phase 5's batching order; flag uncertain translations to the ledger.
+- Reword the ~145-across-all-books exercises whose `prompt` names "English" explicitly (e.g. `"Translate into English."`) for Book 1's share — per-exercise judgment call; ledger anything uncertain.
+- Wire `lang` end-to-end: `src/components/lesson/sections/LessonActivities.tsx` and `src/components/practice/VocabularyPractice.tsx` (the only 2 production call sites into grading) pass `useTheme().language` into `gradeAnswer()`/`isCorrect()`/`isLenientlyCorrect()` and into `pick()`/`glossFor()` for display text.
+- Build `glossAlternativesNl`/`countedNl` now that real Dutch vocab glosses exist (deferred from Phase 3).
+- Decide whether `scripts/check-content.mjs` needs a translation-completeness check now that real data exists (e.g. "`translations.nl`, if the book claims Dutch support, isn't empty"; explicitly skip `sentence_building.prompts`).
+
+**Verify:** extend `vocab-index.test.ts`/`grading-nl.test.ts` with real Book 1 data. New completeness check confirming every translatable Book 1 field has `translations.nl` or is intentionally excluded. Manual: switch to Dutch, go through Book 1 start to finish, type Dutch time-phrase answers (e.g. "half drie") and confirm correct grading. Release chain (changelog/README/APK/GitHub release per this repo's standing convention) once confirmed working.
+
+## Phase 8 — Books 2-5
+Repeat Phase 7's content-only portion (schema/plumbing already exists) for each remaining book in course order, one per session/phase, each with its own ledger checkpoint and completeness check. No new architecture.
+
+## Phase 9 — Final polish / cross-cutting QA
+Full click-through in both languages of every screen including native notification text on a real device/emulator; final grep leftover-check across all of `src/`; `check-content.mjs` clean across all 5 books; ledger settled to zero open items.
+
+## Adding a third language later (worked example, to confirm the structure holds)
+1. `src/lib/languages.ts`: add `{ code: "fr", label: "Français" }` to `LANGUAGES`, extend the `LanguageCode` union.
+2. TypeScript now flags every `Record<LanguageCode, ...>`-typed dictionary in `src/lib/i18n/*` and every `satisfies`-checked normalizer registry as missing a `"fr"` entry — fix each compile error, which *is* the punch list of work, not a thing to rediscover by grepping.
+3. Settings language picker shows "Français" automatically (renders from `LANGUAGES`).
+4. Write `frenchNorm()` in a new `grading-fr.ts`, register it in `NORMALIZERS`.
+5. Fill `translations.fr` across content fields, book by book — no schema change needed, `translations` is already a generic map.
+6. `pick()`/`glossFor()`/`t()` already fall back to English for any field/key not yet translated, so French can ship incrementally, same as Dutch.
+
+## Continuity across devices: long-lived branch on origin
+GitHub doesn't support a private fork of a public repo, and the user opted to skip a separate private mirror repo. Instead:
+- Work happens on a dedicated branch, `dutch-language-pack`, pushed to `origin` (the existing public `vhondius/zerokara` repo) after each completed, verified phase — so `git log`/diff on that branch is the resumable record of progress, and another device just needs `git fetch origin && git checkout dutch-language-pack` to continue.
+- This plan file itself is committed to that branch as `DUTCH-PLAN.md` at repo root, so the plan travels with the code, not just in this session's local `~/.claude/plans/` file which doesn't sync across devices.
+- **Known tradeoff, accepted by the user:** work-in-progress (partial translations, WIP code) is publicly visible on GitHub while the branch is unmerged. Acceptable since this isn't sensitive content.
+- This branch is a **staging area, not a release channel** — the existing release-on-commit requirement (build+changelog+README+GitHub release) applies only when work is merged into `main` for an actual public release, not on every push to `dutch-language-pack`.
+
+## Verification summary (end-to-end, once Phase 7 lands)
+1. `npx vitest run` — full suite green throughout every phase.
+2. Manual device/browser walkthrough in Dutch: Settings toggle, nav, notifications (Phase 1/6), Book 1 lessons + exercises including a Dutch time-phrase answer (Phase 7).
+3. `node scripts/check-content.mjs` clean.
+4. Ledger (`TRANSLATION-NOTES.md`) reviewed down to zero open items per batch.

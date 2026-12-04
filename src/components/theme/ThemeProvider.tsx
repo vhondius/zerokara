@@ -8,6 +8,9 @@ import {
   type ReactNode,
 } from "react";
 import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
+import { DEFAULT_LANGUAGE, LANGUAGES, isLanguageCode, type LanguageCode } from "@/lib/languages";
+
+const LANGUAGE_CODES = LANGUAGES.map((l) => l.code);
 
 export const THEME_STORAGE_KEY = "zerokara.theme.v1";
 
@@ -29,6 +32,8 @@ type ThemeState = {
   reportButtons: boolean;
   /** Hiragana above kanji (furigana), except where the reading is the question. */
   furigana: boolean;
+  /** UI and content language. See src/lib/languages.ts for the registry. */
+  language: LanguageCode;
   study: StudySettings;
 };
 
@@ -80,6 +85,7 @@ type ThemeContextValue = ThemeState & {
   setHideCharacterInTrace: (v: boolean) => void;
   setReportButtons: (v: boolean) => void;
   setFurigana: (v: boolean) => void;
+  setLanguage: (v: LanguageCode) => void;
   setStudy: (v: Partial<StudySettings>) => void;
   hydrated: boolean;
 };
@@ -94,6 +100,7 @@ const defaults: ThemeState = {
   hideCharacterInTrace: false,
   reportButtons: false,
   furigana: false,
+  language: DEFAULT_LANGUAGE,
   study: STUDY_DEFAULTS,
 };
 
@@ -108,6 +115,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   setHideCharacterInTrace: () => {},
   setReportButtons: () => {},
   setFurigana: () => {},
+  setLanguage: () => {},
   setStudy: () => {},
   hydrated: false,
 });
@@ -132,6 +140,7 @@ function read(): ThemeState {
         hideCharacterInTrace: !!p.hideCharacterInTrace,
         reportButtons: !!p.reportButtons,
         furigana: !!p.furigana,
+        language: isLanguageCode(p.language) ? p.language : DEFAULT_LANGUAGE,
         study: readStudy(p.study),
       };
     }
@@ -144,10 +153,12 @@ function read(): ThemeState {
   };
 }
 
-/** Script injected in <head> so the theme is applied before first paint. */
+/** Script injected in <head> so the theme and language are applied before first paint. */
 export const themeBootstrapScript = `(function(){try{var s=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
-)});var p=s?JSON.parse(s):null;var d=p?!!p.dark:window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark');if(p&&['large','larger','largest'].indexOf(p.textSize)>=0)document.documentElement.classList.add('text-'+p.textSize);}catch(e){}})();`;
+)});var p=s?JSON.parse(s):null;var d=p?!!p.dark:window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark');if(p&&['large','larger','largest'].indexOf(p.textSize)>=0)document.documentElement.classList.add('text-'+p.textSize);document.documentElement.lang=(p&&${JSON.stringify(
+  LANGUAGE_CODES,
+)}.indexOf(p.language)>=0)?p.language:${JSON.stringify(DEFAULT_LANGUAGE)};}catch(e){}})();`;
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ThemeState>(defaults);
@@ -170,6 +181,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       if (size !== "normal")
         document.documentElement.classList.toggle(`text-${size}`, state.textSize === size);
     }
+    document.documentElement.lang = state.language;
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(state));
     } catch {
@@ -208,6 +220,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setFurigana = useCallback((v: boolean) => setState((s) => ({ ...s, furigana: v })), []);
 
+  const setLanguage = useCallback(
+    (v: LanguageCode) => setState((s) => ({ ...s, language: v })),
+    [],
+  );
+
   const setStudy = useCallback(
     (v: Partial<StudySettings>) =>
       setState((s) => ({ ...s, study: readStudy({ ...s.study, ...v }) })),
@@ -227,6 +244,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setHideCharacterInTrace,
       setReportButtons,
       setFurigana,
+      setLanguage,
       hydrated,
     }),
     [
@@ -240,6 +258,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setHideCharacterInTrace,
       setReportButtons,
       setFurigana,
+      setLanguage,
       setStudy,
       hydrated,
     ],
