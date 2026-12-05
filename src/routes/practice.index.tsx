@@ -63,7 +63,7 @@ function PracticeIndex() {
       <h1 className="font-display text-4xl text-foreground">{t("title")}</h1>
       <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
 
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
+      <div className="mt-10 grid gap-4 auto-rows-fr md:grid-cols-2">
         {scripts.map((s) => (
           <ColorBlock
             key={s.to}
@@ -77,7 +77,7 @@ function PracticeIndex() {
           >
             <Link
               to={s.to}
-              className={`block rounded-xl border p-6 transition-[border-color,box-shadow,translate] ${s.ready ? "border-border bg-card shadow-sheet hover:border-accent hover:shadow-lift active:translate-y-px" : "border-dashed border-border bg-card/40"}`}
+              className={`block h-full rounded-xl border p-6 transition-[border-color,box-shadow,translate] ${s.ready ? "border-border bg-card shadow-sheet hover:border-accent hover:shadow-lift active:translate-y-px" : "border-dashed border-border bg-card/40"}`}
             >
               <div className="jp text-3xl text-accent">
                 <Furigana text={s.jp} />

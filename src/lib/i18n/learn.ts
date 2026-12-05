@@ -47,7 +47,7 @@ export const learn: AreaDict = {
     courseOverviewTitle: "Cursusoverzicht",
     resumeLink: "Verder waar ik was gebleven →",
     overviewSubtitle:
-      "Alle vijf Japanese From Zero-boeken, eenheid voor eenheid in de volgorde die de boeken aanhouden.",
+      "Alle vijf Japanese From Zero-boeken, hoofdstuk voor hoofdstuk in de volgorde die de boeken aanhouden.",
     levelLabel: (v) => `Niveau ${v.level}`,
     upNext: " · Volgende",
     lockedAria: "Vergrendeld",

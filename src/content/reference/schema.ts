@@ -1,19 +1,25 @@
 import { z } from "zod";
 
+const translations = () => z.record(z.string(), z.string()).optional();
+
 export const PhraseEntrySchema = z.object({
   english: z.string(),
+  englishTranslations: translations(),
   japanese: z.string(),
   note: z.string().optional(),
+  noteTranslations: translations(),
 });
 
 export const PhraseCategorySchema = z.object({
   category: z.string(),
+  categoryTranslations: translations(),
   entries: z.array(PhraseEntrySchema),
 });
 
 export const ReferenceSectionSchema = z.object({
   id: z.string(),
   title: z.string(),
+  titleTranslations: translations(),
   categories: z.array(PhraseCategorySchema),
 });
 

@@ -5,6 +5,8 @@ import { ColorScope } from "@/components/theme/ColorScope";
 import { SECTION_COLORS } from "@/lib/theme-colors";
 import { useT } from "@/lib/i18n";
 import { reference as dict } from "@/lib/i18n/reference";
+import { localize } from "@/content/localize";
+import { useTheme } from "@/components/theme/ThemeProvider";
 
 export const Route = createFileRoute("/reference/phrases")({
   head: () => ({
@@ -29,6 +31,8 @@ export const Route = createFileRoute("/reference/phrases")({
 
 function PhrasesPageInner() {
   const t = useT(dict);
+  const { language } = useTheme();
+  const phrases = localize(jfz1Phrases, language);
   return (
     <div className="mx-auto max-w-4xl px-6 py-10">
       <header className="mb-10">
@@ -37,9 +41,9 @@ function PhrasesPageInner() {
         <p className="mt-3 text-muted-foreground">{t("desc")}</p>
       </header>
 
-      {jfz1Phrases.reference_sections.map((section) => (
+      {phrases.reference_sections.map((section) => (
         <section key={section.id} className="mb-12">
-          {jfz1Phrases.reference_sections.length > 1 && (
+          {phrases.reference_sections.length > 1 && (
             <h2 className="mb-6 font-display text-2xl text-foreground">{section.title}</h2>
           )}
           <div className="space-y-10">

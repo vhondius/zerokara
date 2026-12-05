@@ -59,6 +59,6 @@ function normaliseSection(s: unknown): unknown {
   if (!s || typeof s !== "object") return s;
   const sec = s as Record<string, unknown>;
   if ("data" in sec) return sec;
-  const { type, title, ...rest } = sec;
-  return { type, title, data: rest };
+  const { type, title, titleTranslations, ...rest } = sec;
+  return { type, title, titleTranslations, data: rest };
 }

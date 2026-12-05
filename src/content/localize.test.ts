@@ -42,3 +42,13 @@ describe("localize", () => {
     expect(localizeLabel("Lesson 12", "nl")).toBe("Les 12");
   });
 });
+
+describe("section titles survive loading", () => {
+  it("shows the Dutch culture-clip title", async () => {
+    const { jfz1 } = await import("@/content/books/jfz-1");
+    const { localizeBook } = await import("./localize");
+    expect(localizeBook(jfz1, "nl").units[0].sections[0].title).toBe(
+      "De drie Japanse schriftsystemen",
+    );
+  });
+});
