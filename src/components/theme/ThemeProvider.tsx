@@ -34,6 +34,8 @@ type ThemeState = {
   furigana: boolean;
   /** UI and content language. See src/lib/languages.ts for the registry. */
   language: LanguageCode;
+  /** False only on a fresh install until the learner picks a language. */
+  languageChosen: boolean;
   study: StudySettings;
 };
 
@@ -101,6 +103,7 @@ const defaults: ThemeState = {
   reportButtons: false,
   furigana: false,
   language: DEFAULT_LANGUAGE,
+  languageChosen: false,
   study: STUDY_DEFAULTS,
 };
 
@@ -141,6 +144,8 @@ function read(): ThemeState {
         reportButtons: !!p.reportButtons,
         furigana: !!p.furigana,
         language: isLanguageCode(p.language) ? p.language : DEFAULT_LANGUAGE,
+        // Settings saved before this flag existed belong to someone already using the app.
+        languageChosen: p.languageChosen !== false,
         study: readStudy(p.study),
       };
     }
@@ -221,7 +226,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setFurigana = useCallback((v: boolean) => setState((s) => ({ ...s, furigana: v })), []);
 
   const setLanguage = useCallback(
-    (v: LanguageCode) => setState((s) => ({ ...s, language: v })),
+    (v: LanguageCode) => setState((s) => ({ ...s, language: v, languageChosen: true })),
     [],
   );
 

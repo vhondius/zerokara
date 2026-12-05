@@ -17,6 +17,7 @@ import { ThemeProvider, themeBootstrapScript } from "@/components/theme/ThemePro
 import { SettingsDialog } from "@/components/theme/SettingsDialog";
 import { AppUpdateDialog } from "@/components/AppUpdateDialog";
 import { UpdateNotesDialog } from "@/components/UpdateNotesDialog";
+import { LanguageChoiceDialog } from "@/components/LanguageChoiceDialog";
 import { Toaster } from "@/components/ui/sonner";
 import { Logo } from "@/components/Logo";
 
@@ -264,6 +265,7 @@ function AppFrame() {
         <Outlet />
       </main>
       <UpdateNotesDialog />
+      <LanguageChoiceDialog />
       <AppUpdateDialog />
     </div>
   );
