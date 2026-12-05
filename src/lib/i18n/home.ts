@@ -58,11 +58,11 @@ export const home: AreaDict = {
     firstRunTitle: "Zo werkt het",
     firstRunDismiss: "Negeren",
     firstRunLine1:
-      "Begin hier: 5 korte pre-lessen in romaji, daarna leert Les 1 je あいうえお.",
+      "Begin hier: 5 korte introducties in romaji, daarna leert Les 1 je あいうえお.",
     firstRunLine2: "Een hoofdstuk is klaar wanneer elke oefening erin is beantwoord.",
     firstRunLine3:
       "Maak een boek af en slaag voor de test om het volgende te openen, of doe meteen de test als je het al kent.",
-    firstRunCta: "Begin met Pre-les A →",
+    firstRunCta: "Begin met Introductie A →",
     todayLabel: "Vandaag",
     reviewDay: "Herhaaldag",
     lessonDay: "Lesdag",
@@ -94,7 +94,7 @@ export const home: AreaDict = {
       "Grammaticapunten worden één voor één geïntroduceerd. Hiragana in kleine groepjes, samen met de grammatica die het gebruikt. En wanneer je zin hebt om te oefenen, zijn kana- en kanji-oefeningen één klik verwijderd.",
     courseTitle: "Cursus",
     courseDesc:
-      "Doorloop pre-lessen en lessen in volgorde. Grammatica, cultuur, schrijven, woordenschat en werkboekoefeningen voor elk hoofdstuk.",
+      "Doorloop introducties en lessen in volgorde. Grammatica, cultuur, schrijven, woordenschat en werkboekoefeningen voor elk hoofdstuk.",
     courseCta: "Begin met leren →",
     reviewTitle: "Herhalen",
     reviewDesc:
