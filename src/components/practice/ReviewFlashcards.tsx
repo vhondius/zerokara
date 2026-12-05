@@ -1,4 +1,5 @@
 import { Furigana } from "@/components/Furigana";
+import { localize } from "@/content/localize";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import type { KanaEntry } from "@/lib/kana-index";
@@ -45,51 +46,54 @@ export function kanaReviewCards(
   itemType: SrsItemType,
   lang: LanguageCode = DEFAULT_LANGUAGE,
 ): ReviewCard[] {
-  return entries.map((card) => ({
-    id: card.char,
-    itemType,
-    front: <span className="jp text-8xl text-foreground">{card.char}</span>,
-    back: (
-      <span className="flex flex-col items-center gap-2">
-        <span className="font-display text-5xl text-accent">{entryAnswer(card, lang)}</span>
-        {entryReadings(card) ? (
-          <span className="jp text-base text-muted-foreground">{entryReadings(card)}</span>
-        ) : null}
-        {card.script === "kanji" ? (
-          <span className="text-left">
-            <ExampleWords words={card.example_words ?? []} max={3} />
-          </span>
-        ) : null}
-      </span>
-    ),
-    frontLabel: card.char,
-    backLabel: entryAnswer(card, lang),
-    lessonHref: { bookId: card.bookId, unitId: card.unitId },
-    footerLeft: t(dict, lang, "strokeCount", { n: card.stroke_count }),
-    footerRight: (
-      <>
-        {t(dict, lang, "introducedIn")}{" "}
-        <span className="text-foreground">
-          {card.unitLabel} — {card.unitTitle}
+  return entries.map((card) => {
+    const d = localize(card, lang); // display copy; ids/report stay on `card`
+    return {
+      id: card.char,
+      itemType,
+      front: <span className="jp text-8xl text-foreground">{card.char}</span>,
+      back: (
+        <span className="flex flex-col items-center gap-2">
+          <span className="font-display text-5xl text-accent">{entryAnswer(card, lang)}</span>
+          {entryReadings(card) ? (
+            <span className="jp text-base text-muted-foreground">{entryReadings(card)}</span>
+          ) : null}
+          {card.script === "kanji" ? (
+            <span className="text-left">
+              <ExampleWords words={d.example_words ?? []} max={3} />
+            </span>
+          ) : null}
         </span>
-      </>
-    ),
-    report: (
-      <ReportButton
-        sectionType={`practice_${itemType}_review`}
-        itemType={itemType === "kanji" ? "kanji_character" : "kana_character"}
-        itemId={card.char}
-        label={`${card.char} · ${entryAnswer(card)}`}
-        snapshot={card}
-        context={{
-          bookId: card.bookId,
-          unitId: card.unitId,
-          unitLabel: card.unitLabel,
-          unitTitle: card.unitTitle,
-        }}
-      />
-    ),
-  }));
+      ),
+      frontLabel: card.char,
+      backLabel: entryAnswer(card, lang),
+      lessonHref: { bookId: card.bookId, unitId: card.unitId },
+      footerLeft: t(dict, lang, "strokeCount", { n: card.stroke_count }),
+      footerRight: (
+        <>
+          {t(dict, lang, "introducedIn")}{" "}
+          <span className="text-foreground">
+            {d.unitLabel} — {d.unitTitle}
+          </span>
+        </>
+      ),
+      report: (
+        <ReportButton
+          sectionType={`practice_${itemType}_review`}
+          itemType={itemType === "kanji" ? "kanji_character" : "kana_character"}
+          itemId={card.char}
+          label={`${card.char} · ${entryAnswer(card)}`}
+          snapshot={card}
+          context={{
+            bookId: card.bookId,
+            unitId: card.unitId,
+            unitLabel: card.unitLabel,
+            unitTitle: card.unitTitle,
+          }}
+        />
+      ),
+    };
+  });
 }
 
 /**
@@ -103,6 +107,7 @@ export function vocabReviewCards(
   lang: LanguageCode = DEFAULT_LANGUAGE,
 ): ReviewCard[] {
   return words.map((w) => {
+    const d = localize(w, lang); // display copy; ids/report stay on `w`
     const face = w.kanji || w.kana;
     const direction: VocabDirection =
       mixedDirection && Math.random() < 0.5 ? "en-to-jp" : "jp-to-en";
@@ -117,7 +122,7 @@ export function vocabReviewCards(
       front: jpFace,
       back: (
         <span className="flex flex-col items-center gap-2 text-center">
-          <span className="font-display text-3xl text-accent">{w.english}</span>
+          <span className="font-display text-3xl text-accent">{d.english}</span>
           <span className="jp text-base text-muted-foreground">
             {w.kanji ? `${w.kana} · ` : ""}
             {w.romaji}
@@ -125,14 +130,14 @@ export function vocabReviewCards(
         </span>
       ),
       frontLabel: face,
-      backLabel: w.english,
+      backLabel: d.english,
       lessonHref: { bookId: w.bookId, unitId: w.unitId },
-      footerLeft: w.theme,
+      footerLeft: d.theme,
       footerRight: (
         <>
           {t(dict, lang, "introducedIn")}{" "}
           <span className="text-foreground">
-            {w.unitLabel} — {w.unitTitle}
+            {d.unitLabel} — {d.unitTitle}
           </span>
         </>
       ),
@@ -155,9 +160,9 @@ export function vocabReviewCards(
     if (direction === "jp-to-en") return card;
     return {
       ...card,
-      front: <span className="font-display text-3xl text-foreground">{w.english}</span>,
+      front: <span className="font-display text-3xl text-foreground">{d.english}</span>,
       back: jpFace,
-      frontLabel: w.english,
+      frontLabel: d.english,
       backLabel: face,
     };
   });
@@ -434,7 +439,11 @@ export function ReviewFlashcards({
             type="button"
             disabled={!flipped}
             onClick={() => rate(r.value)}
-            aria-label={tr("ratingAria", { label: tr(r.labelKey), hint: tr(r.hintKey), key: r.key })}
+            aria-label={tr("ratingAria", {
+              label: tr(r.labelKey),
+              hint: tr(r.hintKey),
+              key: r.key,
+            })}
             aria-keyshortcuts={r.key}
             className={`rounded-md border px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${r.cls}`}
           >

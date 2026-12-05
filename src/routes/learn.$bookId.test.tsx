@@ -1,6 +1,7 @@
 import { Link, createFileRoute, notFound, useBlocker } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { books, getBook, orderedUnits } from "@/content/registry";
+import { localizeBook } from "@/content/localize";
 import type { Exercise, Unit } from "@/content/schema";
 import {
   ExerciseInput,
@@ -87,7 +88,8 @@ function shuffledIndices(n: number): number[] {
 
 function BookTestPage() {
   const t = useT(dict);
-  const { book } = Route.useLoaderData();
+  const { language } = useTheme();
+  const book = localizeBook(Route.useLoaderData().book, language);
   const hydrated = useHydrated();
   const completed = useCompletedUnits();
   const units = useMemo(() => orderedUnits(book), [book]);
@@ -414,7 +416,12 @@ function TestRunner({
           {tr("questionOf", { current: currentIndex + 1, total: items.length })}
         </p>
         <p className="mt-1 text-muted-foreground">
-          {tr("correctMistakesPassMark", { correct: correct.length, mistakes, needed, total: items.length })}
+          {tr("correctMistakesPassMark", {
+            correct: correct.length,
+            mistakes,
+            needed,
+            total: items.length,
+          })}
         </p>
       </div>
 

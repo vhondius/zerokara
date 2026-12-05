@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { localize } from "@/content/localize";
 import type { KanaEntry } from "@/lib/kana-index";
 import { entryAnswer } from "@/lib/kana-index";
 import { ReportButton } from "@/components/lesson/ReportButton";
@@ -22,13 +23,7 @@ type Mode = "multiple-choice" | "typed";
 
 const norm = (s: string) => s.trim().toLowerCase();
 
-export function KanaQuiz({
-  pool,
-  emptyMessage,
-}: {
-  pool: KanaEntry[];
-  emptyMessage?: string;
-}) {
+export function KanaQuiz({ pool, emptyMessage }: { pool: KanaEntry[]; emptyMessage?: string }) {
   const t = useT(dict);
   const { language } = useTheme();
   const [direction, setDirection] = useState<Direction>("kana-to-romaji");
@@ -68,7 +63,8 @@ export function KanaQuiz({
 
   const choices = useMemo(() => {
     if (!current || mode !== "multiple-choice") return [];
-    const pick = (k: KanaEntry) => (direction === "kana-to-romaji" ? entryAnswer(k, language) : k.char);
+    const pick = (k: KanaEntry) =>
+      direction === "kana-to-romaji" ? entryAnswer(k, language) : k.char;
     const correct = pick(current);
     const others = pool
       .filter((k) => pick(k) !== correct)
@@ -305,7 +301,7 @@ export function KanaQuiz({
         <span>
           {t("introducedIn")}{" "}
           <span className="text-foreground">
-            {current.unitLabel} — {current.unitTitle}
+            {localize(current, language).unitLabel} — {localize(current, language).unitTitle}
           </span>
         </span>
         <ReportButton

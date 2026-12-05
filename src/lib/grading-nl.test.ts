@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { dutchNorm } from "./grading-nl";
 import { isLenientlyCorrect } from "./grading";
+import { jfz1 } from "@/content/books/jfz-1";
+import { localizeBook } from "@/content/localize";
 
 describe("Dutch time phrases (half-hour convention)", () => {
   it.each([
@@ -40,5 +42,53 @@ describe("gradeAnswer wired to the Dutch normalizer via lang", () => {
   it("grades a Dutch time answer correctly end-to-end", () => {
     expect(isLenientlyCorrect("het is half drie", "Het is 2:30.", "nl")).toBe(true);
     expect(isLenientlyCorrect("het is half drie", "Het is 3:30.", "nl")).toBe(false);
+  });
+});
+
+describe("Dutch references containing romaji-like words", () => {
+  it('still gets Dutch normalization when the reference has "de"', () => {
+    expect(isLenientlyCorrect("de les begint om 2:30", "De les begint om half drie.", "nl")).toBe(
+      true,
+    );
+    expect(isLenientlyCorrect("de les begint om 3:30", "De les begint om half drie.", "nl")).toBe(
+      false,
+    );
+  });
+});
+
+describe("Book 1 Dutch content grades against itself", () => {
+  const nl = localizeBook(jfz1, "nl");
+  const exercises = nl.units.flatMap((u) =>
+    u.sections.flatMap((s) => (s.type === "lesson_activities" ? s.data.exercises : [])),
+  );
+  const translated = jfz1.units
+    .flatMap((u) =>
+      u.sections.flatMap((s) => (s.type === "lesson_activities" ? s.data.exercises : [])),
+    )
+    .filter((e) => e.answerTranslations?.nl && e.kind === "translate")
+    .map((e) => exercises.find((x) => x.id === e.id)!);
+
+  it("has translated Book 1 answers", () => {
+    expect(translated.length).toBeGreaterThan(100);
+  });
+
+  it("accepts every Dutch reference answer (each alternative) typed back verbatim", () => {
+    const failing = translated.filter((e) => {
+      const refs = Array.isArray(e.answer) ? e.answer : [e.answer ?? ""];
+      // " / " separates alternative answers, so each piece is typed on its own.
+      return !refs
+        .flatMap((r) => (r ?? "").replace(/\s*\([^)]*\)/g, "").split(" / "))
+        .every((r) => isLenientlyCorrect(r, e.answer, "nl"));
+    });
+    expect(failing.map((e) => e.id)).toEqual([]);
+  });
+
+  it("grades the 10:30-15:00 time answer from Dutch clock phrases", () => {
+    const e = translated.find((x) => /half elf/.test(JSON.stringify(x.answer)))!;
+    expect(
+      isLenientlyCorrect("Het is van half elf 's ochtends tot drie uur 's middags", e.answer, "nl"),
+    ).toBe(true);
+    expect(isLenientlyCorrect("Het is van 10:30 tot 3 uur", e.answer, "nl")).toBe(true);
+    expect(isLenientlyCorrect("Het is van half tien tot 3 uur", e.answer, "nl")).toBe(false);
   });
 });

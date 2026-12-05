@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { localize } from "@/content/localize";
 import { useCoarsePointer } from "@/hooks/use-coarse-pointer";
 import { shortcutTargetOk } from "@/lib/shortcuts";
 import type { KanaEntry } from "@/lib/kana-index";
@@ -172,7 +173,7 @@ export function Flashcards({ cards }: { cards: KanaEntry[] }) {
             {entryReadings(card) ? <span className="jp">{entryReadings(card)}</span> : null}
             {card.script === "kanji" ? (
               <span className="mx-auto block w-fit text-left">
-                <ExampleWords words={card.example_words ?? []} max={3} />
+                <ExampleWords words={localize(card.example_words ?? [], language)} max={3} />
               </span>
             ) : null}
           </span>
@@ -182,7 +183,7 @@ export function Flashcards({ cards }: { cards: KanaEntry[] }) {
         <>
           {t(dict, language, "introducedIn")}{" "}
           <span className="text-foreground">
-            {card.unitLabel} — {card.unitTitle}
+            {localize(card, language).unitLabel} — {localize(card, language).unitTitle}
           </span>
         </>
       ),

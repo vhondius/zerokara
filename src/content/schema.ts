@@ -123,6 +123,7 @@ export const ExerciseSchema = z.object({
     .optional(),
   answerTranslations: translationsUnion(),
   options: z.array(z.string()).nullable().optional(),
+  optionsTranslations: z.record(z.string(), z.array(z.string())).optional(),
   hint: z.string().optional(),
   hintTranslations: translations(),
   // Excludes an otherwise well-formed exercise from book-test sampling —

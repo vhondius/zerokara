@@ -29,9 +29,14 @@ describe("vocab quiz answers (R12)", () => {
     expect(glossFor(w, "nl")).toBe(w.english); // no `englishTranslations.nl` on real content yet
   });
 
-  it("falls back to the plain gloss for a non-English direction with no language-specific splitting yet", () => {
+  it("splits a Dutch gloss into its alternatives, falling back to English when untranslated", () => {
     const w = word("すずしい");
-    expect(vocabAnswers(w, "jp-to-en", "nl")).toEqual([w.english]);
+    expect(
+      vocabAnswers({ ...w, englishTranslations: { nl: "schoen(en); voet" } }, "jp-to-en", "nl"),
+    ).toEqual(["schoenen", "schoen", "voet"]);
+    expect(vocabAnswers({ ...w, englishTranslations: undefined }, "jp-to-en", "nl")).toEqual(
+      glossAlternatives(w.english),
+    );
   });
 
   it("accepts a counter's number with what it counts", () => {

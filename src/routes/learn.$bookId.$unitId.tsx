@@ -10,6 +10,8 @@ import { ColorScope } from "@/components/theme/ColorScope";
 import { bookColor } from "@/lib/theme-colors";
 import { BookLockedDialog } from "@/components/learn/BookLockedDialog";
 import { useT } from "@/lib/i18n";
+import { useTheme } from "@/components/theme/ThemeProvider";
+import { localizeBook } from "@/content/localize";
 import { learn as dict } from "@/lib/i18n/learn";
 
 export const Route = createFileRoute("/learn/$bookId/$unitId")({
@@ -52,7 +54,10 @@ export const Route = createFileRoute("/learn/$bookId/$unitId")({
 
 function UnitPage() {
   const t = useT(dict);
-  const { book, unit } = Route.useLoaderData();
+  const { language } = useTheme();
+  const loaded = Route.useLoaderData();
+  const book = localizeBook(loaded.book, language);
+  const unit = book.units.find((u) => u.id === loaded.unit.id)!;
   const chain = orderedUnits(book);
   const idx = chain.findIndex((u) => u.id === unit.id);
   const prev = idx > 0 ? chain[idx - 1] : undefined;
@@ -100,7 +105,10 @@ function UnitPage() {
                   {t("bookIsLocked", { title: book.title })}
                 </p>
                 <p className="mt-2 text-sm">
-                  {t("passBookTestBeforeMovingOn", { prevTitle: prevBook!.title, title: book.title })}
+                  {t("passBookTestBeforeMovingOn", {
+                    prevTitle: prevBook!.title,
+                    title: book.title,
+                  })}
                 </p>
               </div>
             ) : unit.sections.length === 0 ? (

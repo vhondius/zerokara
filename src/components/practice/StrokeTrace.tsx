@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { localize } from "@/content/localize";
 import type { KanaEntry, PracticeScript } from "@/lib/kana-index";
 import { entryAnswer } from "@/lib/kana-index";
 import { ReportButton } from "@/components/lesson/ReportButton";
@@ -395,7 +396,7 @@ export function StrokeTrace({ entries }: { entries: KanaEntry[] }) {
         <span>
           {t("introducedIn")}{" "}
           <span className="text-foreground">
-            {entry.unitLabel} — {entry.unitTitle}
+            {localize(entry, language).unitLabel} — {localize(entry, language).unitTitle}
           </span>
         </span>
         <div className="flex gap-2">

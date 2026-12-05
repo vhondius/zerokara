@@ -481,7 +481,11 @@ export function gradeAnswer(
     // Single words ("kirin") carry no grammar to recognise them as Japanese,
     // so they're compared both ways; so is anything the learner typed in kana.
     const japanese = looksJapanese(r) || KANA_OR_KANJI.test(typed) || !/\s/.test(r.trim());
-    if (!looksJapanese(r) && normalize(typedBlanks) === normalize(r)) return { ok: true };
+    // Romaji markers ("de", "o", "da") are ordinary words in other languages
+    // (Dutch "de"), so outside English only kana/kanji rule a reference out.
+    const foreign =
+      (opts.lang ?? DEFAULT_LANGUAGE) === "en" ? looksJapanese(r) : KANA_OR_KANJI.test(r);
+    if (!foreign && normalize(typedBlanks) === normalize(r)) return { ok: true };
     if (japanese) {
       for (const particles of [false, true]) {
         if (japaneseNorm(typedBlanks, particles) === japaneseNorm(r, particles))

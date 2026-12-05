@@ -5,6 +5,7 @@ import type { Exercise, Section } from "@/content/schema";
 import { useUnitProgress } from "@/hooks/use-unit-progress";
 import { useUnitContext } from "@/components/lesson/unit-context";
 import { getBook, orderedUnits } from "@/content/registry";
+import { localizeBook } from "@/content/localize";
 import type { ExerciseResult } from "@/lib/progress-store";
 import {
   answerAsString,
@@ -121,7 +122,9 @@ export function UnitDoneBanner() {
     const st = results[id]?.status;
     return st === "correct" || st === "self-correct" || st === "done";
   }).length;
-  const book = getBook(bookId);
+  const { language } = useTheme();
+  const raw = getBook(bookId);
+  const book = raw && localizeBook(raw, language);
   const chain = book ? orderedUnits(book) : [];
   const next = chain[chain.findIndex((u) => u.id === unit.id) + 1];
   return (
@@ -136,7 +139,9 @@ export function UnitDoneBanner() {
       >
         済
       </span>
-      <p className="font-display text-2xl text-foreground">{t("unitDone", { label: unit.label })}</p>
+      <p className="font-display text-2xl text-foreground">
+        {t("unitDone", { label: unit.label })}
+      </p>
       <p className="mt-1 text-sm text-muted-foreground">
         {t("answeredCorrectly", { right, total: allExerciseIds.length })}
       </p>
@@ -243,7 +248,10 @@ export function StatusBadge({ result }: { result: ExerciseResult }) {
       label: t("statusSelfCorrect"),
       cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
     },
-    "self-incorrect": { label: t("statusSelfIncorrect"), cls: "bg-destructive/15 text-destructive" },
+    "self-incorrect": {
+      label: t("statusSelfIncorrect"),
+      cls: "bg-destructive/15 text-destructive",
+    },
     done: { label: t("statusDone"), cls: "bg-accent/15 text-accent" },
   };
   const m = map[result.status] ?? map.done;
@@ -514,7 +522,8 @@ function TextAnswer({
       onRecord(value, "done");
       return;
     }
-    const ok = mode === "exact" ? isCorrect(value, exercise.answer, language) : lenientGrade(value).ok;
+    const ok =
+      mode === "exact" ? isCorrect(value, exercise.answer, language) : lenientGrade(value).ok;
     onRecord(value, ok ? "correct" : "incorrect");
   };
 
@@ -642,7 +651,9 @@ function PartsAnswer({ exercise, result, onRecord, locked, advanceLabel, onAdvan
     <div className="space-y-3">
       <ol className="space-y-3">
         {parts.map((part, i) => {
-          const partOk = result ? isLenientlyCorrect(values[i] ?? "", part.answer, language) : false;
+          const partOk = result
+            ? isLenientlyCorrect(values[i] ?? "", part.answer, language)
+            : false;
           return (
             <li
               key={i}
@@ -759,9 +770,7 @@ function Matching({ exercise, result, onRecord, locked, advanceLabel, onAdvance 
   const done = locked && !!result;
 
   if (pairs.length === 0) {
-    return (
-      <p className="text-xs italic text-muted-foreground">{t("couldntParseMatching")}</p>
-    );
+    return <p className="text-xs italic text-muted-foreground">{t("couldntParseMatching")}</p>;
   }
 
   const picks: Record<string, string> = Object.fromEntries(
@@ -905,7 +914,9 @@ function WritingDone({
       <span className="text-xs text-muted-foreground">{t("writingPracticeNote")}</span>
       {practice ? (
         <Link to={practice} className="text-xs text-accent underline-offset-2 hover:underline">
-          {t("practiceScriptLink", { script: practice.endsWith("katakana") ? "katakana" : "hiragana" })}
+          {t("practiceScriptLink", {
+            script: practice.endsWith("katakana") ? "katakana" : "hiragana",
+          })}
         </Link>
       ) : null}
     </div>

@@ -7,6 +7,7 @@ import { buildReviewSession } from "@/hooks/use-srs";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { allVocabulary, vocabId } from "@/lib/vocab-index";
 import { books, orderedUnits } from "@/content/registry";
+import { localizeBook } from "@/content/localize";
 import { allHiragana, allKanji, allKatakana, entryAnswer, type KanaEntry } from "@/lib/kana-index";
 import { ColorScope } from "@/components/theme/ColorScope";
 import { SECTION_COLORS } from "@/lib/theme-colors";
@@ -92,7 +93,12 @@ function ProgressPageInner() {
   const perBook = books.map((book) => {
     const units = orderedUnits(book);
     const done = units.filter((u) => state.units[`${book.id}:${u.id}`]?.completed).length;
-    return { book, done, total: units.length, test: state.book_tests[book.id] };
+    return {
+      book: localizeBook(book, language),
+      done,
+      total: units.length,
+      test: state.book_tests[book.id],
+    };
   });
   const totalUnits = perBook.reduce((a, b) => a + b.total, 0);
   const doneUnits = perBook.reduce((a, b) => a + b.done, 0);
@@ -391,7 +397,12 @@ function KanaCell({
   return (
     <Link
       to={to}
-      aria-label={t("kanaCellAria", { char: entry.char, answer, masteryLabel: label, unitLabel: entry.unitLabel })}
+      aria-label={t("kanaCellAria", {
+        char: entry.char,
+        answer,
+        masteryLabel: label,
+        unitLabel: entry.unitLabel,
+      })}
       title={t("kanaCellTitle", { char: entry.char, answer, masteryLabel: label })}
       className={`jp relative flex aspect-square items-center justify-center rounded-md border text-2xl transition-transform hover:scale-105 ${style.cell}`}
     >

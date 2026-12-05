@@ -1,4 +1,5 @@
 import { Furigana } from "@/components/Furigana";
+import { localize } from "@/content/localize";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { useState, type ReactNode } from "react";
 import type { VocabWord } from "@/content/schema";
@@ -22,12 +23,13 @@ export function vocabCards(
   report?: (w: VocabWord, i: number) => ReactNode,
   lang: LanguageCode = DEFAULT_LANGUAGE,
 ): DeckCard[] {
-  return words.map((w, i) => {
+  return words.map((raw, i) => {
+    const w = localize(raw, lang); // display copy; footer/report get the raw word
     const face = w.kanji || w.kana;
-    const f = footer?.(w, i);
+    const f = footer?.(raw, i);
     const jpFront: DeckCard = {
       key: `${w.kana}-${i}`,
-      report: report?.(w, i),
+      report: report?.(raw, i),
       front: (
         <span className="flex flex-col items-center gap-1">
           <span className="jp text-5xl text-foreground">
@@ -73,7 +75,8 @@ export function VocabFlashcards({ words, label }: { words: VocabWord[]; label?: 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-xs uppercase tracking-widest text-muted-foreground">
           {t("flashcardsLabel")}
-          {label ? ` · ${label}` : ""} <span className="text-muted-foreground">({words.length})</span>
+          {label ? ` · ${label}` : ""}{" "}
+          <span className="text-muted-foreground">({words.length})</span>
         </div>
         <div className="flex items-center gap-2">
           {open ? (
@@ -96,7 +99,10 @@ export function VocabFlashcards({ words, label }: { words: VocabWord[]; label?: 
       </div>
       {open ? (
         <div className="mt-4">
-          <FlashcardDeck cards={vocabCards(words, direction, undefined, undefined, language)} compact />
+          <FlashcardDeck
+            cards={vocabCards(words, direction, undefined, undefined, language)}
+            compact
+          />
         </div>
       ) : null}
     </div>

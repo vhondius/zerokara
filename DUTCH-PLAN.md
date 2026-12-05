@@ -111,7 +111,17 @@ A final repo-wide grep across all of `src/components`, `src/routes`, `src/hooks`
 
 **Verify:** grep leftover-check (done, clean) + manual toggle-and-walk once the dev server/browser extension is available (not yet done this session — see note to user).
 
-## Phase 7 — Book 1 Dutch content + end-to-end grading wiring (first full vertical slice)
+## Phase 7 — Book 1 Dutch content + end-to-end grading wiring (first full vertical slice) — DONE except manual walkthrough + release
+**Status (05-12-2026):** all 1,632 non-Japanese translatable Book 1 strings have `nl` translations (the other ~300 are romaji/kana answers, bare numbers or Japanese options, which stay as-is). Deviations from the bullets below, noted explicitly:
+- **Display wiring is one generic deep resolver, not `pick()` at every render site.** `src/content/localize.ts` `localize(node, lang)` swaps every `<field>` for `<field>Translations[lang]` (and unit labels by prefix: Les/Voorles/Kanjiles), `localizeBook()` caches it per book+language. The unit page, book test, course overview, progress page and unit-done banner read the localized book; practice/review screens render `localize(entry, lang)` display copies while SRS ids (`vocabId`, kana char) stay on the raw English-keyed entry. Vocab/kana practice entries now carry `themeTranslations`/`unitTitleTranslations`/`bookTitleTranslations` so the same resolver covers them.
+- **Schema gained `ExerciseSchema.optionsTranslations`** — multiple-choice options were missing from Phase 4's list; a translated answer with untranslated options could never be picked. The merge script checks every localized MC answer is among its localized options.
+- **Grading fix:** `looksJapanese()`'s romaji markers (`de`, `o`, `da`, ...) are ordinary Dutch words, so any Dutch reference containing "de" skipped the Dutch normalizer. Outside English only kana/kanji now rule a reference out of language normalization.
+- **No `glossAlternativesNl`:** the existing `glossAlternatives()` (split on `;,/`, optional `(en)` plural) already fits Dutch glosses written in the same format, so `vocabAnswers()` reuses it. `countedNl` skipped: counter glosses are bare numbers and the counted nouns come from the English theme text.
+- **No completeness check in `check-content.mjs`:** instead `grading-nl.test.ts` grades every translated Book 1 `translate` answer against itself in Dutch (caught the `de` bug), and `scripts/i18n/extract.py` + `merge.py` (the reusable workflow for Books 2-5) report coverage at merge time.
+- Translated answers often list extra natural Dutch alternatives (je/u, hou van/vind leuk) where the English had one; grading for Dutch is therefore somewhat more lenient than for English.
+
+**Still open:** manual Dutch walkthrough of Book 1 in the app (incl. typing "half vijf"-style answers), then the release chain.
+
 - Fill `translations.nl` fields in `src/content/books/jfz-1.json` per Phase 4's schema and Phase 5's batching order; flag uncertain translations to the ledger.
 - Reword the ~145-across-all-books exercises whose `prompt` names "English" explicitly (e.g. `"Translate into English."`) for Book 1's share — per-exercise judgment call; ledger anything uncertain.
 - Wire `lang` end-to-end: `src/components/lesson/sections/LessonActivities.tsx` and `src/components/practice/VocabularyPractice.tsx` (the only 2 production call sites into grading) pass `useTheme().language` into `gradeAnswer()`/`isCorrect()`/`isLenientlyCorrect()` and into `pick()`/`glossFor()` for display text.

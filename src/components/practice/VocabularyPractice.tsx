@@ -1,4 +1,5 @@
 import { Furigana } from "@/components/Furigana";
+import { localize } from "@/content/localize";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { allVocabulary, vocabAnswers, vocabId, type VocabEntry } from "@/lib/vocab-index";
@@ -42,17 +43,20 @@ export function VocabularyPractice() {
       vocabCards(
         scoped,
         direction,
-        (_w, i) => ({
-          left: scoped[i]?.theme,
-          right: (
-            <>
-              {t("introducedIn")}{" "}
-              <span className="text-foreground">
-                {scoped[i]?.unitLabel} — {scoped[i]?.unitTitle}
-              </span>
-            </>
-          ),
-        }),
+        (_w, i) => {
+          const d = localize(scoped[i], language);
+          return {
+            left: d?.theme,
+            right: (
+              <>
+                {t("introducedIn")}{" "}
+                <span className="text-foreground">
+                  {d?.unitLabel} — {d?.unitTitle}
+                </span>
+              </>
+            ),
+          };
+        },
         (_w, i) =>
           scoped[i] ? (
             <ReportButton
@@ -142,7 +146,10 @@ export function VocabularyPractice() {
             <option value="all">{t("allBooksOption")}</option>
             {bookIds.map((id) => (
               <option key={id} value={id}>
-                {all.find((w) => w.bookId === id)?.bookTitle ?? id}
+                {localize(
+                  all.find((w) => w.bookId === id),
+                  language,
+                )?.bookTitle ?? id}
               </option>
             ))}
           </select>
@@ -234,7 +241,8 @@ function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDi
   }
 
   const jpFace = current.kanji || current.kana;
-  const prompt = direction === "jp-to-en" ? jpFace : current.english;
+  const shown = localize(current, language); // display copy; ids stay on `current`
+  const prompt = direction === "jp-to-en" ? jpFace : shown.english;
   const accepted = vocabAnswers(current, direction, language);
 
   const check = () => {
@@ -298,9 +306,7 @@ function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDi
           readOnly={!!answered}
           autoFocus
           placeholder={
-            direction === "jp-to-en"
-              ? t("placeholderEnglishMeaning")
-              : t("placeholderJapanese")
+            direction === "jp-to-en" ? t("placeholderEnglishMeaning") : t("placeholderJapanese")
           }
           className="jp min-w-0 flex-1 basis-40 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent read-only:opacity-70"
         />
@@ -317,20 +323,16 @@ function VocabQuiz({ pool, direction }: { pool: VocabEntry[]; direction: VocabDi
           <span
             className={answered.ok ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"}
           >
-            {answered.ok
-              ? answered.flipped
-                ? t("correctFlipped")
-                : t("correct")
-              : t("incorrect")}
+            {answered.ok ? (answered.flipped ? t("correctFlipped") : t("correct")) : t("incorrect")}
           </span>
           <span className="text-muted-foreground"> · </span>
           <span className="jp text-foreground">{jpFace}</span>
           <span className="text-muted-foreground">
             {" "}
-            ({current.romaji}) — {current.english}
+            ({current.romaji}) — {shown.english}
           </span>
           <div className="mt-1 text-xs text-muted-foreground">
-            {current.unitLabel} — {current.unitTitle}
+            {shown.unitLabel} — {shown.unitTitle}
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             {!answered.ok ? (

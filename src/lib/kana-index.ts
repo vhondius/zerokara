@@ -11,6 +11,7 @@ export type KanaEntry = KanaCharacter & {
   unitId: string;
   unitLabel: string;
   unitTitle: string;
+  unitTitleTranslations?: Unit["titleTranslations"];
   unitOrderKey: string; // sortable within a book
 };
 
@@ -52,6 +53,7 @@ function collect(script: PracticeScript): KanaEntry[] {
               unitId: unit.id,
               unitLabel: unit.label,
               unitTitle: unit.title,
+              unitTitleTranslations: unit.titleTranslations,
               unitOrderKey: String(idx).padStart(4, "0"),
             });
           }
@@ -88,6 +90,7 @@ function collect(script: PracticeScript): KanaEntry[] {
           unitId: unit.id,
           unitLabel: unit.label,
           unitTitle: unit.title,
+          unitTitleTranslations: unit.titleTranslations,
           unitOrderKey: String(idx).padStart(4, "0"),
         });
       }
@@ -111,7 +114,9 @@ export function allKanji(): KanaEntry[] {
 
 /** Front-of-card answer text: romaji for kana, meaning for kanji. */
 export function entryAnswer(entry: KanaEntry, lang: LanguageCode = DEFAULT_LANGUAGE): string {
-  return entry.romaji ?? (entry.meaning ? pick(entry.meaning, entry.meaningTranslations, lang) : "");
+  return (
+    entry.romaji ?? (entry.meaning ? pick(entry.meaning, entry.meaningTranslations, lang) : "")
+  );
 }
 
 /** Readings line for kanji cards, empty for kana. */

@@ -10,6 +10,9 @@ export type VocabEntry = VocabWord & {
   unitId: string;
   unitLabel: string;
   unitTitle: string;
+  themeTranslations?: Record<string, string>;
+  bookTitleTranslations?: Record<string, string>;
+  unitTitleTranslations?: Record<string, string>;
 };
 
 /** Every vocabulary word taught across every book, in course order. */
@@ -30,6 +33,9 @@ export function allVocabulary(): VocabEntry[] {
             out.push({
               ...w,
               theme: g.theme,
+              themeTranslations: g.themeTranslations,
+              bookTitleTranslations: book.titleTranslations,
+              unitTitleTranslations: unit.titleTranslations,
               bookId: book.id,
               bookTitle: book.title,
               unitId: unit.id,
@@ -52,7 +58,10 @@ export function allVocabulary(): VocabEntry[] {
 export const vocabId = (w: { kana: string; english: string }) => `${w.kana}|${w.english}`;
 
 /** The word's gloss in the given language, falling back to English if not yet translated. */
-export function glossFor(w: { english: string; englishTranslations?: VocabWord["englishTranslations"] }, lang: LanguageCode): string {
+export function glossFor(
+  w: { english: string; englishTranslations?: VocabWord["englishTranslations"] },
+  lang: LanguageCode,
+): string {
   return pick(w.english, w.englishTranslations, lang);
 }
 
@@ -122,7 +131,7 @@ export function vocabAnswers(
   lang: LanguageCode = DEFAULT_LANGUAGE,
 ): string[] {
   if (direction === "jp-to-en") {
-    if (lang !== "en") return [glossFor(word, lang)];
+    if (lang !== "en") return glossAlternatives(glossFor(word, lang));
     return [...glossAlternatives(word.english), ...counted(word)];
   }
   if (!byGloss) {

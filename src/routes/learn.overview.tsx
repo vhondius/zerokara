@@ -3,6 +3,7 @@ import { Check, Lock } from "lucide-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { books, orderedUnits, previousBook } from "@/content/registry";
 import type { Book } from "@/content/schema";
+import { localizeBook } from "@/content/localize";
 import { useProgressTick } from "@/hooks/use-unit-progress";
 import { getUnitProgress, isBookTestPassed } from "@/lib/progress-store";
 import { ColorBlock } from "@/components/theme/ColorScope";
@@ -70,7 +71,7 @@ export const Route = createFileRoute("/learn/overview")({
 function LearnOverview() {
   const t = useT(dict);
   const { hydrated } = useProgressTick();
-  const { color: colorOn, dark, hydrated: themeReady } = useTheme();
+  const { color: colorOn, dark, hydrated: themeReady, language } = useTheme();
   const gradientOn = themeReady && colorOn;
   const [lockedBook, setLockedBook] = useState<Book | null>(null);
   // The top bar takes the gradient's colour at the point just below it, so
@@ -140,7 +141,8 @@ function LearnOverview() {
         <p className="mt-2 text-muted-foreground">{t("overviewSubtitle")}</p>
 
         <div className="mt-10 space-y-10">
-          {books.map((book) => {
+          {books.map((raw) => {
+            const book = localizeBook(raw, language);
             const units = orderedUnits(book);
             const bookComplete =
               hydrated &&
