@@ -16,6 +16,16 @@ export function newestChangelogId(): number {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 9,
+    date: "2026-12-05",
+    notes: [
+      "Zerokara now speaks Dutch. Pick Nederlands in Settings and the whole app switches: menus, all five books, exercises, vocabulary, kanji meanings and the phrase reference. Answers are graded in Dutch too, including Dutch times like half vijf.",
+      "On first launch the app asks which language you want to use.",
+      "Kanji reading questions in Book 3 now accept just the reading (for example ningen), not only the reading with its meaning.",
+      "Fixed a number of errors in the course content, such as nebou suru (to oversleep) and the explanation of べきです.",
+    ],
+  },
+  {
     id: 8,
     date: "2026-12-04",
     notes: [

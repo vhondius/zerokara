@@ -58,7 +58,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode buildNumber
-        versionName "1.0.${minorBuildNumber}"
+        versionName "1.1.${minorBuildNumber}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -95,7 +95,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            outputFileName = "Zerokara_v1.0.${minorBuildNumber}.apk"
+            outputFileName = "Zerokara_v1.1.${minorBuildNumber}.apk"
         }
     }
 }

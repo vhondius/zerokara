@@ -2,8 +2,8 @@
 
 A Japanese-learning app built around the *Japanese From Zero* book series (books 1–5), packaged as an Android app (Capacitor) with a React/TanStack Start web front end. All progress is stored locally on-device — no account or server required.
 
-**Current version:** 1.0.8
-**Download:** [Zerokara_v1.0.8.apk](https://github.com/vhondius/zerokara/releases/latest/download/Zerokara_v1.0.8.apk) — grab it straight from the [Releases page](https://github.com/vhondius/zerokara/releases/latest) and sideload it on Android.
+**Current version:** 1.1.0
+**Download:** [Zerokara_v1.1.0.apk](https://github.com/vhondius/zerokara/releases/latest/download/Zerokara_v1.1.0.apk) — grab it straight from the [Releases page](https://github.com/vhondius/zerokara/releases/latest) and sideload it on Android.
 
 <p align="center">
   <img src="docs/screenshots/01-home.jpg" alt="Home with today's plan" width="200">
@@ -29,6 +29,7 @@ A Japanese-learning app built around the *Japanese From Zero* book series (books
 - **Progress tracking** — course completion, a kana mastery grid, and the review queue at a glance, all stored locally in the browser/app.
 - **Quick reference** — everyday Japanese phrases grouped by situation (greetings, self-introductions, shopping, dining, and more).
 - **Review reminders** — local notifications nudge you back in when items are due.
+- **English or Dutch** — the whole app, including all five books and answer grading, is available in English and Dutch (Nederlands); pick one on first launch or in Settings.
 - **Backup** — export everything to a file in Settings and import it again, on this or another device.
 
 ## Development
