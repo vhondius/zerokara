@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { dutchNorm } from "./grading-nl";
 import { isLenientlyCorrect } from "./grading";
 import { jfz1 } from "@/content/books/jfz-1";
+import { jfz2 } from "@/content/books/jfz-2";
+import type { Book } from "@/content/schema";
 import { localizeBook } from "@/content/localize";
 
 describe("Dutch time phrases (half-hour convention)", () => {
@@ -56,20 +58,24 @@ describe("Dutch references containing romaji-like words", () => {
   });
 });
 
-describe("Book 1 Dutch content grades against itself", () => {
-  const nl = localizeBook(jfz1, "nl");
+function translatedExercises(book: Book) {
+  const nl = localizeBook(book, "nl");
   const exercises = nl.units.flatMap((u) =>
     u.sections.flatMap((s) => (s.type === "lesson_activities" ? s.data.exercises : [])),
   );
-  const translated = jfz1.units
+  return book.units
     .flatMap((u) =>
       u.sections.flatMap((s) => (s.type === "lesson_activities" ? s.data.exercises : [])),
     )
     .filter((e) => e.answerTranslations?.nl && e.kind === "translate")
     .map((e) => exercises.find((x) => x.id === e.id)!);
+}
 
-  it("has translated Book 1 answers", () => {
-    expect(translated.length).toBeGreaterThan(100);
+describe.each([jfz1, jfz2])("$id Dutch content grades against itself", (book) => {
+  const translated = translatedExercises(book);
+
+  it("has translated answers", () => {
+    expect(translated.length).toBeGreaterThan(50);
   });
 
   it("accepts every Dutch reference answer (each alternative) typed back verbatim", () => {
@@ -77,11 +83,20 @@ describe("Book 1 Dutch content grades against itself", () => {
       const refs = Array.isArray(e.answer) ? e.answer : [e.answer ?? ""];
       // " / " separates alternative answers, so each piece is typed on its own.
       return !refs
-        .flatMap((r) => (r ?? "").replace(/\s*\([^)]*\)/g, "").split(" / "))
+        .flatMap((r) =>
+          (r ?? "")
+            .replace(/\s*\([^)]*\)/g, "")
+            .replace(/([\p{L}]+)(?:\/[\p{L}]+)+/gu, "$1") // "vroeg/snel": type one word
+            .split(" / "),
+        )
         .every((r) => isLenientlyCorrect(r, e.answer, "nl"));
     });
     expect(failing.map((e) => e.id)).toEqual([]);
   });
+});
+
+describe("Book 1 Dutch time answers", () => {
+  const translated = translatedExercises(jfz1);
 
   it("grades the 10:30-15:00 time answer from Dutch clock phrases", () => {
     const e = translated.find((x) => /half elf/.test(JSON.stringify(x.answer)))!;

@@ -21,4 +21,8 @@ Per entry: file/field or i18n key, language, English source, proposed translatio
 - `jfz-1.json` vocab "nephew" (nl): "neef (zoon van broer of zus)", since Dutch "neef" also means cousin. Flagging the disambiguation.
 - `jfz-1.json` vocab "hoshii / want" (nl): glossed "willen (hebben)", so the vocab quiz accepts "willen hebben" and "willen". Flagging.
 - `jfz-1.json` lesson 13 "han" (nl): gloss kept as "half (:30)", and the grammar note now warns that yoji han = 4:30 = "half vijf" (Dutch counts toward the next hour). The example sentence reads "om half vijf (4:30)". Please check that the warning reads clearly.
+- `jfz-2.json` pre-lesson "'kata' means mold/model. What does 'kataa' (with a doubled consonant) mean?" (nl): the English says "doubled consonant", but kata/kataa differ in vowel length, so the Dutch says "verlengde klinker". The answer "cutter" became stanleymes/afbreekmes/snijmes/cutter. Flagging the source error and the correction.
+- `jfz-2.json` lesson 4 note "A memory trick for aru vs. iru" (nl): the English mnemonic is self-contradictory (the "A-I, I-A" pairing doesn't work), so the Dutch keeps only its usable core: "aru is for inanimate, iru is for animate", drilled as fixed pairs. Flagging the rewrite.
+- `jfz-2.json` lesson 5 counting-song note (nl): "Twinkle, Twinkle, Little Star" became "Altijd is Kortjakje ziek", the same melody that Dutch learners know.
+- `jfz-2.json` lesson 14 matching "netobou suru=stay up all night" (nl): the source contradicts its own vocab list (netobou suru = to oversleep), so the Dutch answer says "zich verslapen". Flagging; the English source should probably be fixed too.
 
