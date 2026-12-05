@@ -90,8 +90,8 @@ export function clearFaultLog() {
   emit();
 }
 
-export async function downloadFaultLog(): Promise<void> {
+export async function downloadFaultLog(dialogTitle: string): Promise<void> {
   if (typeof window === "undefined") return;
   const filename = `fault-log-${new Date().toISOString().slice(0, 10)}.json`;
-  await saveJsonFile(filename, JSON.stringify(getFaultLog(), null, 2), "Save fault log");
+  await saveJsonFile(filename, JSON.stringify(getFaultLog(), null, 2), dialogTitle);
 }

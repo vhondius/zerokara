@@ -56,13 +56,13 @@ function appKeys(): string[] {
   return keys;
 }
 
-export async function exportBackup(): Promise<void> {
+export async function exportBackup(dialogTitle: string): Promise<void> {
   if (typeof window === "undefined") return;
   const data: Record<string, string> = {};
   for (const k of appKeys()) data[k] = window.localStorage.getItem(k) ?? "";
   const backup: Backup = { format: FORMAT, data };
   const filename = `backup-${new Date().toISOString().slice(0, 10)}.json`;
-  await saveJsonFile(filename, JSON.stringify(backup), "Save backup");
+  await saveJsonFile(filename, JSON.stringify(backup), dialogTitle);
 }
 
 /** Validates a parsed backup file and returns the keys to restore. Throws on a bad file. */

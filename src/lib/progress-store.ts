@@ -1,5 +1,8 @@
 import { toast } from "sonner";
 import { markDay } from "@/lib/study-plan";
+import { t } from "@/lib/i18n";
+import { settings } from "@/lib/i18n/settings";
+import { isLanguageCode, DEFAULT_LANGUAGE } from "@/lib/languages";
 
 /**
  * Anonymous, local-only progress. Never read at module scope — always inside
@@ -178,8 +181,11 @@ function write(state: ProgressState): boolean {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
-    toast.error("Your phone's storage for this app is full, so this wasn't saved.", {
-      description: "Clearing the fault log in Settings frees up space.",
+    // Outside React: ThemeProvider mirrors the UI language onto <html lang>.
+    const htmlLang = document.documentElement.lang;
+    const lang = isLanguageCode(htmlLang) ? htmlLang : DEFAULT_LANGUAGE;
+    toast.error(t(settings, lang, "storageFull"), {
+      description: t(settings, lang, "storageFullHint"),
     });
     return false;
   }

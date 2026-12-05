@@ -536,7 +536,8 @@ function TextAnswer({
   }
   const casualNote =
     mode === "lenient" && result?.status === "correct"
-      ? lenientGrade(result.answer).note
+      && lenientGrade(result.answer).note
+      ? t("casualCorrect")
       : undefined;
 
   return (

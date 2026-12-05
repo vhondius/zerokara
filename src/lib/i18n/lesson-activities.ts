@@ -57,6 +57,7 @@ export const lessonActivities: AreaDict = {
     translateIntoJapanese: "Translate each line into Japanese.",
     englishTranslationPlaceholder: "English translation",
     japaneseTranslationPlaceholder: "Japanese translation",
+    casualCorrect: "Correct in casual speech. The book uses the polite form here.",
   },
   nl: {
     workbookEyebrow: "Werkboek",
@@ -111,9 +112,10 @@ export const lessonActivities: AreaDict = {
     practiceScriptLink: (v) => `Oefen ${v.script} →`,
     noQuestionsProvided: "Geen vragen beschikbaar.",
     noConversationLines: "Geen gespreksregels.",
-    translateIntoEnglish: "Vertaal elke regel naar het Engels.",
+    translateIntoEnglish: "Vertaal elke regel naar het Nederlands.",
     translateIntoJapanese: "Vertaal elke regel naar het Japans.",
-    englishTranslationPlaceholder: "Engelse vertaling",
+    englishTranslationPlaceholder: "Nederlandse vertaling",
     japaneseTranslationPlaceholder: "Japanse vertaling",
+    casualCorrect: "Goed in informele spreektaal. Het boek gebruikt hier de beleefde vorm.",
   },
 };

@@ -455,7 +455,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => downloadFaultLog()}
+                onClick={() => downloadFaultLog(t("faultLogSaveTitle"))}
                 disabled={faultCount === 0}
                 className="rounded-md border border-border px-3 py-1.5 text-xs text-foreground disabled:opacity-50"
               >
@@ -479,7 +479,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => exportBackup()}
+              onClick={() => exportBackup(t("backupSaveTitle"))}
               className="rounded-md border border-border px-3 py-1.5 text-xs text-foreground"
             >
               {t("backupExport")}

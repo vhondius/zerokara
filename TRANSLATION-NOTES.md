@@ -39,3 +39,5 @@ Per entry: file/field or i18n key, language, English source, proposed translatio
 - `jfz-5.json` lesson 2 workbook "観光客の量" (nl): the Japanese reference uses 量 (amount) for a count of tourists, where 数 is the natural word. Not changed; flagging.
 - `jfz-5.json` kanji lesson 色黄黒茶紙絵線, "Words You Can Write" 新聞 (newspaper) (nl): translated as "krant", but the word contains none of this lesson's kanji (紙 would be expected, e.g. 手紙). Source issue; flagging.
 - `jfz-5.json` kanji culture 朝飯前 (nl): "a piece of cake" became the Dutch idiom "een fluitje van een cent".
+- Phase 9 leftover check (nl): `src/lib/error-page.ts` (the server-rendered "This page didn't load" fallback) stays English. It's built in `start.ts` on the server, where the language setting (stored in localStorage) can't be read. The fix would be a small inline script that swaps the text on the client. Flagging for a decision.
+- Phase 9 leftover check (nl): changelog entries (`src/lib/changelog.ts`, shown in the update-notes dialog) stay English-only. Translating them would mean writing every future release note twice. Flagging for a decision.
