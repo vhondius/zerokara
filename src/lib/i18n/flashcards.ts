@@ -34,6 +34,6 @@ export const flashcards: AreaDict = {
     kanaBackLabel: (v) =>
       `Kaart toont antwoord ${v.answer} voor ${v.char}. Activeer om het antwoord te verbergen.`,
     noCharactersEmpty:
-      'Nog geen tekens in dit filter. Maak een eenheid af die hiragana introduceert, of schakel over naar "Alle tekens".',
+      'Nog geen tekens in dit filter. Maak een hoofdstuk af dat hiragana introduceert, of schakel over naar "Alle tekens".',
   },
 };

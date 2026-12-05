@@ -64,7 +64,7 @@ export const learn: AreaDict = {
     closeAria: "Sluiten",
     eachBookOpens: "Elk boek gaat open zodra je de test van het vorige boek hebt gehaald.",
     workingThrough: (v) =>
-      ` Je bent bezig met ${v.title}: ${v.done} van ${v.total} eenheden afgerond. Maak het af en doe de test, of doe de test nu al als je de stof al kent.`,
+      ` Je bent bezig met ${v.title}: ${v.done} van ${v.total} hoofdstukken afgerond. Maak het af en doe de test, of doe de test nu al als je de stof al kent.`,
     closeButton: "Sluiten",
     testOutOf: (v) => `Doe de test van ${v.title}`,
     continueBook: (v) => `Verder met ${v.title}`,
@@ -72,11 +72,11 @@ export const learn: AreaDict = {
     completeLabel: "Afgerond",
     passBookTestBeforeMovingOn: (v) =>
       `Slaag voor de boektest van ${v.prevTitle} voordat je verdergaat met ${v.title}.`,
-    noSectionsYet: "Deze eenheid heeft nog geen secties.",
-    notFinishedUnit: "Je hebt deze eenheid nog niet afgerond",
+    noSectionsYet: "Dit hoofdstuk heeft nog geen secties.",
+    notFinishedUnit: "Je hebt dit hoofdstuk nog niet afgerond",
     bookTestNav: "Boektest →",
-    unitNotFoundTitle: "Eenheid niet gevonden",
-    unitNotFoundDesc: "Dat boek of die eenheid staat niet in het inhoudsregister.",
+    unitNotFoundTitle: "Hoofdstuk niet gevonden",
+    unitNotFoundDesc: "Dat boek of dat hoofdstuk staat niet in het inhoudsregister.",
     backToCourse: "Terug naar de cursus",
   },
 };

@@ -38,7 +38,7 @@ export const progress: AreaDict = {
     pageTitle: "Voortgang",
     pageDesc:
       "Alles op deze pagina komt uit je lokale browseropslag — niets wordt gesynchroniseerd of verzonden.",
-    unitsCompletedLabel: "Eenheden afgerond",
+    unitsCompletedLabel: "Hoofdstukken afgerond",
     readyToReviewLabel: "Klaar om te herhalen",
     mistakesToFixLabel: "Fouten om te verbeteren",
     kanaLink: (v) => `Kana (${v.n}) →`,
@@ -46,7 +46,7 @@ export const progress: AreaDict = {
     wordsLink: (v) => `Woorden (${v.n}) →`,
     practiceThemLink: "Oefen ze →",
     courseCompletionHeading: "Cursusvoltooiing",
-    overallLabel: (v) => `Totaal — ${v.done} van ${v.total} eenheden`,
+    overallLabel: (v) => `Totaal — ${v.done} van ${v.total} hoofdstukken`,
     overallCourseCompletionAria: "Totale cursusvoltooiing",
     bookTestNote: (v) => `Boektest ${v.pct}%${v.passed ? " ✓ geslaagd" : ""}`,
     hiraganaTitle: "Hiragana",

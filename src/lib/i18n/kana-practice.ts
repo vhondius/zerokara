@@ -41,7 +41,7 @@ export const kanaPractice: AreaDict = {
     showingFiltered: (v) =>
       `Toont alleen ${v.n} ${plural(Number(v.n), "teken", "tekens")} uit dat vakje.`,
     showFullSet: "Toon volledige set",
-    noCompletedUnitsPrefix: "Nog geen eenheden afgerond. Maak een les af in ",
+    noCompletedUnitsPrefix: "Nog geen hoofdstukken afgerond. Maak een les af in ",
     noCompletedUnitsSuffix: 'om de tekens hier te ontgrendelen, of schakel over naar "Alle".',
     noKanjiUnlockedPrefix: "Nog geen kanji ontgrendeld. Maak een les af die kanji introduceert in ",
     noKanjiUnlockedSuffix: 'om de kanji hier te ontgrendelen, of schakel over naar "Alle".',

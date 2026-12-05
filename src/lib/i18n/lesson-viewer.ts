@@ -36,7 +36,7 @@ export const lessonViewer: AreaDict = {
     stripKanji: "Kanji",
     sectionsAria: "Secties",
     markedAsRead: "✓ Gemarkeerd als gelezen.",
-    noExercisesNote: "Deze eenheid heeft geen oefeningen. Markeer het als gelezen als je klaar bent.",
+    noExercisesNote: "Dit hoofdstuk heeft geen oefeningen. Markeer het als gelezen als je klaar bent.",
     markAsReadButton: "Markeer als gelezen",
   },
 };

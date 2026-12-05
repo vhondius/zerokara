@@ -70,7 +70,7 @@ export const lessonActivities: AreaDict = {
     kind_reading_comprehension: "Lezen",
     kind_mini_conversation: "Mini-gesprek",
     answeredCount: (v) => `${v.answered} van ${v.total} beantwoord`,
-    unitComplete: " · eenheid afgerond",
+    unitComplete: " · hoofdstuk afgerond",
     jumpToNext: "Spring naar volgende onbeantwoorde ↓",
     seeYourResult: "Bekijk je resultaat ↓",
     unitDone: (v) => `${v.label} afgerond`,

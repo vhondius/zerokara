@@ -59,7 +59,7 @@ export const home: AreaDict = {
     firstRunDismiss: "Negeren",
     firstRunLine1:
       "Begin hier: 5 korte pre-lessen in romaji, daarna leert Les 1 je あいうえお.",
-    firstRunLine2: "Een eenheid is klaar wanneer elke oefening erin is beantwoord.",
+    firstRunLine2: "Een hoofdstuk is klaar wanneer elke oefening erin is beantwoord.",
     firstRunLine3:
       "Maak een boek af en slaag voor de test om het volgende te openen, of doe meteen de test als je het al kent.",
     firstRunCta: "Begin met Pre-les A →",
@@ -75,7 +75,7 @@ export const home: AreaDict = {
     pickUpWhereLeftOff: "Ga verder waar je gebleven was.",
     strengthen: (v) =>
       `Versterk wat je hebt geleerd: ${v.n} ${plural(Number(v.n), "kaart", "kaarten")} klaar.`,
-    everyUnitDone: "Elke eenheid is klaar — tijd voor de boektest.",
+    everyUnitDone: "Elk hoofdstuk is klaar — tijd voor de boektest.",
     leftNote: (v) =>
       `${v.n} ${plural(Number(v.n), "oefening", "oefeningen")} te gaan`,
     lessonFinish: (v) => `Maak ${v.label} — ${v.title} af. ${v.leftNote}.`,
@@ -94,7 +94,7 @@ export const home: AreaDict = {
       "Grammaticapunten worden één voor één geïntroduceerd. Hiragana in kleine groepjes, samen met de grammatica die het gebruikt. En wanneer je zin hebt om te oefenen, zijn kana- en kanji-oefeningen één klik verwijderd.",
     courseTitle: "Cursus",
     courseDesc:
-      "Doorloop pre-lessen en lessen in volgorde. Grammatica, cultuur, schrijven, woordenschat en werkboekoefeningen voor elke eenheid.",
+      "Doorloop pre-lessen en lessen in volgorde. Grammatica, cultuur, schrijven, woordenschat en werkboekoefeningen voor elk hoofdstuk.",
     courseCta: "Begin met leren →",
     reviewTitle: "Herhalen",
     reviewDesc:

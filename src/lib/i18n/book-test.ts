@@ -52,9 +52,9 @@ export const bookTest: AreaDict = {
     passPreviousBookTest: "Slaag eerst voor de test van het vorige boek.",
     testOutOfBook: "Doe de test van dit boek",
     notFinishedEveryUnit: (v) =>
-      `Je hebt nog niet elke eenheid afgerond (${v.done} van ${v.total} klaar). Als je deze stof al kent, kun je de test nu doen: slagen opent het volgende boek. Je voortgang per eenheid blijft zoals die is.`,
+      `Je hebt nog niet elk hoofdstuk afgerond (${v.done} van ${v.total} klaar). Als je deze stof al kent, kun je de test nu doen: slagen opent het volgende boek. Je voortgang per hoofdstuk blijft zoals die is.`,
     questionsSampled: (v) =>
-      `${v.count} vragen, uit elke eenheid gehaald. Beantwoord ${v.needed} goed (${v.pct}%) om te slagen.`,
+      `${v.count} vragen, uit elk hoofdstuk gehaald. Beantwoord ${v.needed} goed (${v.pct}%) om te slagen.`,
     startTestButton: "Start de test",
     orKeepStudying: "Of blijf studeren — nog te doen:",
     andNMore: (v) => `en nog ${v.n}`,

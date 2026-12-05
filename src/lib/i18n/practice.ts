@@ -44,7 +44,7 @@ export const practice: AreaDict = {
     allPracticeBack: "← Alle oefeningen",
     phase3Note: "Oefeningen komen in Fase 3",
     phase3Body:
-      "Zodra de cursusinhoud is ingeladen, voeden de tekens die per eenheid worden geïntroduceerd hier flashcards, herkenningsquizzen, kalligrafieweergave en herhaling met spreiding.",
+      "Zodra de cursusinhoud is ingeladen, voeden de tekens die per hoofdstuk worden geïntroduceerd hier flashcards, herkenningsquizzen, kalligrafieweergave en herhaling met spreiding.",
     katakanaNotIntroduced: "Katakana is nog niet geïntroduceerd in de ingeladen inhoud.",
   },
 };
