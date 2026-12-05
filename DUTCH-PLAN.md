@@ -131,7 +131,7 @@ A final repo-wide grep across all of `src/components`, `src/routes`, `src/hooks`
 **Verify:** extend `vocab-index.test.ts`/`grading-nl.test.ts` with real Book 1 data. New completeness check confirming every translatable Book 1 field has `translations.nl` or is intentionally excluded. Manual: switch to Dutch, go through Book 1 start to finish, type Dutch time-phrase answers (e.g. "half drie") and confirm correct grading. Release chain (changelog/README/APK/GitHub release per this repo's standing convention) once confirmed working.
 
 ## Phase 8 — Books 2-5
-**Status:** Book 2 done 05-12-2026 (1,312 of 1,499 strings; the rest are Japanese). `grading-nl.test.ts` runs the self-grading check over every book listed in its `describe.each`; add each new book there. After merging, run `node scripts/furigana.mjs`, because check-content requires furigana for any translated string that contains kanji.
+**Status:** Book 2 done 05-12-2026 (1,312 of 1,499 strings; the rest are Japanese). Book 3 done 05-12-2026 (2,135 of 2,319 strings). `grading-nl.test.ts` runs the self-grading check over every book listed in its `describe.each`; add each new book there. After merging, run `node scripts/furigana.mjs`, because check-content requires furigana for any translated string that contains kanji.
 
 Repeat Phase 7's content-only portion (schema/plumbing already exists) for each remaining book in course order, one per session/phase, each with its own ledger checkpoint and completeness check. No new architecture.
 

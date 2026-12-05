@@ -8,8 +8,9 @@ describe("entryAnswer language fallback", () => {
     expect(entryAnswer(a, "nl")).toBe(a.romaji);
   });
 
-  it("falls back to the English meaning for kanji when no translation is filled in yet", () => {
+  it("uses the Dutch kanji meaning, falling back to English when none is filled in", () => {
     const k = allKanji()[0];
-    expect(entryAnswer(k, "nl")).toBe(k.meaning);
+    expect(entryAnswer(k, "nl")).toBe(k.meaningTranslations?.nl);
+    expect(entryAnswer({ ...k, meaningTranslations: undefined }, "nl")).toBe(k.meaning);
   });
 });

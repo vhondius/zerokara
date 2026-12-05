@@ -3,6 +3,7 @@ import { dutchNorm } from "./grading-nl";
 import { isLenientlyCorrect } from "./grading";
 import { jfz1 } from "@/content/books/jfz-1";
 import { jfz2 } from "@/content/books/jfz-2";
+import { jfz3 } from "@/content/books/jfz-3";
 import type { Book } from "@/content/schema";
 import { localizeBook } from "@/content/localize";
 
@@ -71,7 +72,7 @@ function translatedExercises(book: Book) {
     .map((e) => exercises.find((x) => x.id === e.id)!);
 }
 
-describe.each([jfz1, jfz2])("$id Dutch content grades against itself", (book) => {
+describe.each([jfz1, jfz2, jfz3])("$id Dutch content grades against itself", (book) => {
   const translated = translatedExercises(book);
 
   it("has translated answers", () => {
