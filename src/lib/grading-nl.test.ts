@@ -5,6 +5,7 @@ import { jfz1 } from "@/content/books/jfz-1";
 import { jfz2 } from "@/content/books/jfz-2";
 import { jfz3 } from "@/content/books/jfz-3";
 import { jfz4 } from "@/content/books/jfz-4";
+import { jfz5 } from "@/content/books/jfz-5";
 import type { Book } from "@/content/schema";
 import { localizeBook } from "@/content/localize";
 
@@ -73,7 +74,7 @@ function translatedExercises(book: Book) {
     .map((e) => exercises.find((x) => x.id === e.id)!);
 }
 
-describe.each([jfz1, jfz2, jfz3, jfz4])("$id Dutch content grades against itself", (book) => {
+describe.each([jfz1, jfz2, jfz3, jfz4, jfz5])("$id Dutch content grades against itself", (book) => {
   const translated = translatedExercises(book);
 
   it("has translated answers", () => {

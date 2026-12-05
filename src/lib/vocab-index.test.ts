@@ -23,10 +23,11 @@ describe("vocab quiz answers (R12)", () => {
     for (const w of opens) expect(accepted.some((a) => isLenientlyCorrect(w.kana, a))).toBe(true);
   });
 
-  it("falls back to the English gloss when no translation is filled in yet (glossFor)", () => {
+  it("uses the Dutch gloss, falling back to English when none is filled in (glossFor)", () => {
     const w = word("すずしい");
     expect(glossFor(w, "en")).toBe(w.english);
-    expect(glossFor(w, "nl")).toBe(w.english); // no `englishTranslations.nl` on real content yet
+    expect(glossFor(w, "nl")).toBe(w.englishTranslations?.nl);
+    expect(glossFor({ ...w, englishTranslations: undefined }, "nl")).toBe(w.english);
   });
 
   it("splits a Dutch gloss into its alternatives, falling back to English when untranslated", () => {
