@@ -54,7 +54,7 @@ export const progress: AreaDict = {
     kanjiTitle: "Kanji",
     noHiraganaYet: "Nog geen hiragana. Die worden vanaf Boek 1 Les 1 geïntroduceerd.",
     noKatakanaYet: "Nog geen katakana. Dit leer je in boek 2.",
-    noKanjiYet: "Nog geen kanji. Boek 3 begint ermee.",
+    noKanjiYet: "Nog geen kanji. Boek 3 begint hiermee.",
     resetLocalProgress: "Lokale voortgang resetten",
     confirmResetProgress: "Alle lokale voortgang resetten?",
     masteryNew: "Nieuw",
