@@ -4391,7 +4391,7 @@
               "promptTranslations": {
                 "nl": "Vertaal naar het Japans: 'Het aantal toeristen in deze fabriek is de laatste tijd flink gestegen.'"
               },
-              "answer": "最近、この工場の観光客の量がとても増えました。"
+              "answer": "最近、この工場の観光客の数がとても増えました。"
             },
             {
               "id": "jfz5-wb2-13",
@@ -6784,7 +6784,7 @@
               "promptTranslations": {
                 "nl": "Vertaal naar het Japans: 'Ik sta op de wachtlijst omdat zoveel mensen willen reserveren.'"
               },
-              "answer": "予約したい人気が多いので、順番を待っています。"
+              "answer": "予約したい人が多いので、順番を待っています。"
             },
             {
               "id": "jfz5-wb4-9",
@@ -10884,9 +10884,9 @@
             {
               "id": "jfz5-kl8-act-7",
               "kind": "writing_practice",
-              "prompt": "新聞 (しんぶん) — newspaper",
+              "prompt": "手紙 (てがみ) — letter",
               "promptTranslations": {
-                "nl": "新聞 (しんぶん): krant"
+                "nl": "手紙 (てがみ): brief"
               },
               "answer": null
             },
@@ -15225,15 +15225,15 @@
             {
               "id": "jfz5-wb12-2",
               "kind": "translate",
-              "prompt": "Translate: 'Sensei ni sakubun o kakaseta.'",
+              "prompt": "Translate: 'Sensei wa seito ni sakubun o kakaseta.'",
               "promptTranslations": {
-                "nl": "Vertaal: 'Sensei ni sakubun o kakaseta.'"
+                "nl": "Vertaal: 'Sensei wa seito ni sakubun o kakaseta.'"
               },
               "answer": "The teacher had the students write an essay.",
               "answerTranslations": {
                 "nl": [
-                  "Ik liet de leraar een opstel schrijven.",
-                  "De leraar liet de leerlingen een opstel schrijven."
+                  "De leraar liet de leerlingen een opstel schrijven.",
+                  "De leraar liet de leerlingen een opstel maken."
                 ]
               }
             },

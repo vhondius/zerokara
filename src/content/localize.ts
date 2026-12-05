@@ -44,7 +44,7 @@ export function localize<T>(node: T, lang: LanguageCode): T {
 // translated by prefix rather than per-unit content fields.
 const LABEL_PREFIXES: Partial<Record<LanguageCode, [string, string][]>> = {
   nl: [
-    ["Pre-Lesson ", "Voorles "],
+    ["Pre-Lesson ", "Introductie "],
     ["Kanji Lesson ", "Kanjiles "],
     ["Lesson ", "Les "],
     ["The Basics", "De basis"],

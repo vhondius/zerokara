@@ -22,7 +22,7 @@ export const nav: AreaDict = {
     navCourse: "Cursus",
     navPractice: "Oefenen",
     navReview: "Herhalen",
-    navReference: "Naslag",
+    navReference: "Nuttig",
     navProgress: "Voortgang",
     openSettings: "Instellingen openen",
     settingsTitle: "Instellingen",

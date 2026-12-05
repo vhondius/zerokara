@@ -684,7 +684,7 @@
               },
               "answer": "muika — 6th day of the month",
               "answerTranslations": {
-                "nl": "muika: 6e dag van de maand"
+                "nl": "muika — 6e dag van de maand"
               }
             },
             {
@@ -696,7 +696,7 @@
               },
               "answer": "nigatsu — February",
               "answerTranslations": {
-                "nl": "nigatsu: februari"
+                "nl": "nigatsu — februari"
               }
             },
             {
@@ -2361,7 +2361,7 @@
               },
               "answer": "happyaku — 800",
               "answerTranslations": {
-                "nl": "happyaku: 800"
+                "nl": "happyaku — 800"
               }
             },
             {
@@ -2373,7 +2373,7 @@
               },
               "answer": "nanatsu — seven things",
               "answerTranslations": {
-                "nl": "nanatsu: zeven dingen"
+                "nl": "nanatsu — zeven dingen"
               }
             },
             {
@@ -3970,7 +3970,7 @@
               },
               "answer": "kyou — today",
               "answerTranslations": {
-                "nl": "kyou: vandaag"
+                "nl": "kyou — vandaag"
               }
             },
             {
@@ -3982,7 +3982,7 @@
               },
               "answer": "tanjoubi — birthday",
               "answerTranslations": {
-                "nl": "tanjoubi: verjaardag"
+                "nl": "tanjoubi — verjaardag"
               }
             },
             {
@@ -5479,7 +5479,7 @@
               },
               "answer": "hidarigawa — left side",
               "answerTranslations": {
-                "nl": "hidarigawa: linkerkant"
+                "nl": "hidarigawa — linkerkant"
               }
             },
             {
@@ -5491,7 +5491,7 @@
               },
               "answer": "migite — right hand",
               "answerTranslations": {
-                "nl": "migite: rechterhand"
+                "nl": "migite — rechterhand"
               }
             },
             {
@@ -5503,7 +5503,7 @@
               },
               "answer": "kyuukei — a break, rest",
               "answerTranslations": {
-                "nl": "kyuukei: een pauze, rust"
+                "nl": "kyuukei — een pauze, rust"
               }
             },
             {
@@ -6897,7 +6897,7 @@
               },
               "answer": "daigaku — college",
               "answerTranslations": {
-                "nl": "daigaku: universiteit"
+                "nl": "daigaku — universiteit"
               }
             },
             {
@@ -6909,19 +6909,19 @@
               },
               "answer": "shougakkou — elementary school",
               "answerTranslations": {
-                "nl": "shougakkou: basisschool"
+                "nl": "shougakkou — basisschool"
               }
             },
             {
               "id": "kl5-act-7",
               "kind": "translate",
-              "prompt": "What does 女王 (joou) mean, combining 女 (woman, from Book 3 later) and... actually combining which two kanji here: give the reading of 人間.",
+              "prompt": "Give the reading of 人間.",
               "promptTranslations": {
                 "nl": "Geef de lezing van 人間."
               },
               "answer": "ningen — human",
               "answerTranslations": {
-                "nl": "ningen: mens"
+                "nl": "ningen — mens"
               }
             },
             {
@@ -8334,7 +8334,7 @@
               },
               "answer": "deguchi — exit",
               "answerTranslations": {
-                "nl": "deguchi: uitgang"
+                "nl": "deguchi — uitgang"
               }
             },
             {
@@ -8346,7 +8346,7 @@
               },
               "answer": "akushu — handshake",
               "answerTranslations": {
-                "nl": "akushu: handdruk"
+                "nl": "akushu — handdruk"
               }
             },
             {
@@ -8367,7 +8367,7 @@
               },
               "answer": "jinkou — population",
               "answerTranslations": {
-                "nl": "jinkou: bevolking"
+                "nl": "jinkou — bevolking"
               }
             },
             {
@@ -9721,7 +9721,7 @@
               },
               "answer": "otoko no ko — a boy",
               "answerTranslations": {
-                "nl": "otoko no ko: een jongen"
+                "nl": "otoko no ko — een jongen"
               }
             },
             {
@@ -9733,7 +9733,7 @@
               },
               "answer": "kodomo — child, children",
               "answerTranslations": {
-                "nl": "kodomo: kind, kinderen"
+                "nl": "kodomo — kind, kinderen"
               }
             },
             {
@@ -9752,13 +9752,14 @@
               "promptTranslations": {
                 "nl": "Geef de lezing van 男女 (een combinatie van 男 en 女)."
               },
-              "answer": "danjo — boy and girl / men and women",
+              "answer": [
+                "danjo — boy and girl",
+                "danjo — men and women"
+              ],
               "answerTranslations": {
                 "nl": [
-                  "danjo: jongen en meisje",
-                  "danjo: mannen en vrouwen",
-                  "jongen en meisje",
-                  "mannen en vrouwen"
+                  "danjo — jongen en meisje",
+                  "danjo — mannen en vrouwen"
                 ]
               }
             },
@@ -11102,7 +11103,7 @@
               },
               "answer": "tenki — weather",
               "answerTranslations": {
-                "nl": "tenki: het weer"
+                "nl": "tenki — het weer"
               }
             },
             {
@@ -11114,7 +11115,7 @@
               },
               "answer": "kuukou — airport",
               "answerTranslations": {
-                "nl": "kuukou: vliegveld"
+                "nl": "kuukou — vliegveld"
               }
             },
             {
@@ -11142,7 +11143,7 @@
               },
               "answer": "kazan — volcano",
               "answerTranslations": {
-                "nl": "kazan: vulkaan"
+                "nl": "kazan — vulkaan"
               }
             },
             {
@@ -12335,7 +12336,7 @@
               },
               "answer": "hanabi — fireworks",
               "answerTranslations": {
-                "nl": "hanabi: vuurwerk"
+                "nl": "hanabi — vuurwerk"
               }
             },
             {
@@ -12347,7 +12348,7 @@
               },
               "answer": "inugoya — doghouse",
               "answerTranslations": {
-                "nl": "inugoya: hondenhok"
+                "nl": "inugoya — hondenhok"
               }
             },
             {
@@ -12368,7 +12369,7 @@
               },
               "answer": "ikebana — flower arrangement",
               "answerTranslations": {
-                "nl": "ikebana: bloemschikken"
+                "nl": "ikebana — bloemschikken"
               }
             },
             {
@@ -13809,7 +13810,7 @@
               },
               "answer": "akachan — baby",
               "answerTranslations": {
-                "nl": "akachan: baby"
+                "nl": "akachan — baby"
               }
             },
             {
@@ -13821,7 +13822,7 @@
               },
               "answer": "miseru — to show",
               "answerTranslations": {
-                "nl": "miseru: laten zien"
+                "nl": "miseru — laten zien"
               }
             },
             {
@@ -13842,7 +13843,7 @@
               },
               "answer": "omoshiroi — interesting",
               "answerTranslations": {
-                "nl": "omoshiroi: interessant"
+                "nl": "omoshiroi — interessant"
               }
             },
             {
@@ -14230,7 +14231,7 @@
             {
               "id": "l10-act-2",
               "kind": "fill_blank",
-              "prompt": "Ame ___ toki, uchi ni imasu. (When it rains, I stay home — use the correct い-adjective form)",
+              "prompt": "Ame ___ toki, uchi ni imasu. (When it rains, I stay home — use the correct verb form)",
               "promptTranslations": {
                 "nl": "Ame ___ toki, uchi ni imasu. (Als het regent, blijf ik thuis; gebruik de juiste werkwoordsvorm)"
               },
@@ -15010,7 +15011,7 @@
               },
               "answer": "sensei — teacher",
               "answerTranslations": {
-                "nl": "sensei: leraar"
+                "nl": "sensei — leraar"
               }
             },
             {
@@ -15022,7 +15023,7 @@
               },
               "answer": "nihon — Japan",
               "answerTranslations": {
-                "nl": "nihon: Japan"
+                "nl": "nihon — Japan"
               }
             },
             {
@@ -15043,7 +15044,7 @@
               },
               "answer": "bunka — culture",
               "answerTranslations": {
-                "nl": "bunka: cultuur"
+                "nl": "bunka — cultuur"
               }
             },
             {
@@ -16401,7 +16402,7 @@
               },
               "answer": "gakkou — school",
               "answerTranslations": {
-                "nl": "gakkou: school"
+                "nl": "gakkou — school"
               }
             },
             {
@@ -16413,7 +16414,7 @@
               },
               "answer": "kanji — kanji, Chinese character",
               "answerTranslations": {
-                "nl": "kanji: kanji, Chinees schriftteken"
+                "nl": "kanji — kanji, Chinees schriftteken"
               }
             },
             {
@@ -16434,7 +16435,7 @@
               },
               "answer": "ouji — prince",
               "answerTranslations": {
-                "nl": "ouji: prins"
+                "nl": "ouji — prins"
               }
             },
             {
@@ -16797,11 +16798,14 @@
             {
               "id": "l12-act-6",
               "kind": "translate",
-              "prompt": "Translate: 'Gohan o tabete kara, deraeru.' (preview dekiru — identify meaning generally)",
+              "prompt": "Translate: 'Gohan o tabete kara, derareru.' (a preview of the 'can do' form; give the general meaning)",
               "promptTranslations": {
-                "nl": "Vertaal: 'Gohan o tabete kara, deraeru.' (vooruitblik op dekiru; geef de globale betekenis)"
+                "nl": "Vertaal: 'Gohan o tabete kara, derareru.' (vooruitblik op de 'kunnen'-vorm; geef de globale betekenis)"
               },
-              "answer": "After eating, I can go out. (dekiru = can do; deraeru is a typo-preview of dekakerareru, acceptable simplified: dekakemasu, 'go out')",
+              "answer": [
+                "After eating, I can go out.",
+                "I can go out after eating."
+              ],
               "answerTranslations": {
                 "nl": [
                   "Na het eten kan ik uitgaan.",
@@ -17531,7 +17535,7 @@
               },
               "answer": "densha — train",
               "answerTranslations": {
-                "nl": "densha: trein"
+                "nl": "densha — trein"
               }
             },
             {
@@ -17543,7 +17547,7 @@
               },
               "answer": "takenoko — bamboo shoots",
               "answerTranslations": {
-                "nl": "takenoko: bamboescheuten"
+                "nl": "takenoko — bamboescheuten"
               }
             },
             {
@@ -17564,7 +17568,7 @@
               },
               "answer": "hatsuon — pronunciation",
               "answerTranslations": {
-                "nl": "hatsuon: uitspraak"
+                "nl": "hatsuon — uitspraak"
               }
             },
             {

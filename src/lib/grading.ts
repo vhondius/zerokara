@@ -88,6 +88,9 @@ function referenceAlternatives(ref: string, blanks: boolean): string[] {
         : [noNotes]
       : [noNotes];
   const out = new Set<string>();
+  // Kanji readings are keyed "reading — gloss" ("ningen — human"): the reading alone is the answer.
+  const reading = noNotes.match(/^([a-z][a-z' ]*) — /);
+  if (reading) out.add(reading[1]);
   for (const piece of pieces) {
     if (blanks) {
       // Keep " / " as the blank separator; only split "x/y" without spaces.

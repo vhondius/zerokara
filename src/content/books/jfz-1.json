@@ -73,7 +73,7 @@
                   "romaji": "umi",
                   "english": "sea (u = oo, as in zoo)",
                   "englishTranslations": {
-                    "nl": "zee (u = oe, zoals in boek)"
+                    "nl": "zee (u = u, zoals in hut)"
                   }
                 },
                 {
@@ -389,16 +389,16 @@
               "kind": "fill_blank",
               "prompt": "The vowel 'u' in Japanese sounds like the vowel in the English word ___.",
               "promptTranslations": {
-                "nl": "De Japanse 'u' klinkt ongeveer als de 'oe' in het Nederlandse woord ___."
+                "nl": "De Japanse 'u' klinkt ongeveer als de 'u' in het Nederlandse woord ___."
               },
               "answer": "zoo",
               "answerTranslations": {
                 "nl": [
-                  "boek",
-                  "koe",
-                  "doe",
-                  "goed",
-                  "zoo"
+                  "hut",
+                  "bus",
+                  "kus",
+                  "put",
+                  "dun"
                 ]
               }
             },
@@ -13200,6 +13200,23 @@
                   }
                 },
                 {
+                  "romaji": "oranda",
+                  "kana": "オランダ",
+                  "english": "the Netherlands; Holland",
+                  "englishTranslations": {
+                    "nl": "Nederland; Holland"
+                  }
+                },
+                {
+                  "romaji": "orandago",
+                  "kana": "オランダご",
+                  "kanji": "オランダ語",
+                  "english": "Dutch (language)",
+                  "englishTranslations": {
+                    "nl": "Nederlands (de taal)"
+                  }
+                },
+                {
                   "romaji": "ginkou",
                   "kana": "ぎんこう",
                   "kanji": "銀行",
@@ -14505,7 +14522,7 @@
               },
               "explanation": "Han (half past) comes right after the hour, not the minute count.",
               "explanationTranslations": {
-                "nl": "Han (half) komt direct achter het uur, niet achter het aantal minuten. Let op: het Japans telt vanaf het vorige uur, het Nederlands naar het volgende. Yoji han is dus 4:30, oftewel half vijf, niet half vier."
+                "nl": "Han (half) komt direct achter het uur, niet achter het aantal minuten."
               },
               "examples": [
                 {
@@ -14513,7 +14530,7 @@
                   "romaji": "Yoji han ni kaerimasu.",
                   "english": "I will return at 4:30.",
                   "englishTranslations": {
-                    "nl": "Ik kom om half vijf (4:30) terug."
+                    "nl": "Ik kom om half vijf terug."
                   }
                 }
               ]

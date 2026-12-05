@@ -32,7 +32,7 @@ describe("localize", () => {
   it("swaps translated fields deeply, keeps untranslated ones, translates labels", () => {
     const nl = localize(node, "nl");
     expect(nl.title).toBe("Hoi");
-    expect(nl.label).toBe("Voorles A");
+    expect(nl.label).toBe("Introductie A");
     expect(nl.items.map((i) => i.english)).toEqual(["kat", "dog"]);
     expect(node.title).toBe("Hi");
   });

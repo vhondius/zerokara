@@ -265,9 +265,9 @@
             {
               "id": "prelesson-a-act-4",
               "kind": "translate",
-              "prompt": "'kata' means mold/model. What does 'kataa' (with a doubled consonant) mean?",
+              "prompt": "'kata' means mold/model. What does 'kattaa' (with a doubled consonant and a long vowel) mean?",
               "promptTranslations": {
-                "nl": "'kata' betekent mal/model. Wat betekent 'kataa' (met een verlengde klinker)?"
+                "nl": "'kata' betekent mal/model. Wat betekent 'kattaa' (met een dubbele medeklinker en een verlengde klinker)?"
               },
               "answer": "cutter",
               "answerTranslations": {
@@ -1960,9 +1960,9 @@
           "titleTranslations": {
             "nl": "Een ezelsbruggetje voor aru en iru"
           },
-          "body": "Students commonly mix up ある (inanimate) and いる (animate). One trick: written in romaji, aru starts with A and ends in U, while iru starts with I and ends in U — but if you instead pair them by their vowel pattern, 'aru is for inanimate, iru is for animate' becomes easier to lock in by just remembering the pairing A-I, I-A: the first letter of 'aru' matches the second concept, and vice versa. Any mnemonic that sticks for you personally works just as well.",
+          "body": "Students commonly mix up ある (inanimate) and いる (animate). One trick: iru starts with i, as in 'individual': people and animals. aru starts with a, as in 'article': objects, and also plants. Any mnemonic that sticks for you personally works just as well.",
           "bodyTranslations": {
-            "nl": "Leerlingen halen ある (levenloos) en いる (levend) vaak door elkaar. Een trucje: onthoud het als vaste koppeling, 'aru is voor levenloos, iru is voor levend', en oefen die paren tot ze vanzelf gaan. Elk ezelsbruggetje dat voor jou persoonlijk blijft hangen, werkt net zo goed."
+            "nl": "Leerlingen halen ある (levenloos) en いる (levend) vaak door elkaar. Een trucje: iru begint met een i, zoals 'in leven': mensen en dieren. aru begint met een a, zoals 'al het andere': voorwerpen, en ook planten. Elk ezelsbruggetje dat voor jou persoonlijk blijft hangen, werkt net zo goed."
           }
         },
         {
@@ -12502,13 +12502,13 @@
             },
             {
               "kind": "matching",
-              "prompt": "Match each word to its meaning: neru, okiru, okureru, netobou suru",
+              "prompt": "Match each word to its meaning: neru, okiru, okureru, nebou suru",
               "promptTranslations": {
-                "nl": "Koppel elk woord aan de betekenis: neru, okiru, okureru, netobou suru"
+                "nl": "Koppel elk woord aan de betekenis: neru, okiru, okureru, nebou suru"
               },
-              "answer": "neru=sleep, okiru=wake up, okureru=be late, netobou suru=stay up all night",
+              "answer": "neru=sleep, okiru=wake up, okureru=be late, nebou suru=oversleep",
               "answerTranslations": {
-                "nl": "neru=slapen, okiru=wakker worden, okureru=te laat zijn, netobou suru=zich verslapen"
+                "nl": "neru=slapen, okiru=wakker worden, okureru=te laat zijn, nebou suru=zich verslapen"
               },
               "id": "jfz2-lesson12-act-19"
             },
@@ -12559,7 +12559,7 @@
           "prompts": [
             "mainichi / rokuji / gurai / ni / okimasu",
             "kesa / hayaku / okimasu",
-            "yoku / netobou / o / shimasu",
+            "yoku / nebou / o / shimasu",
             "kare / wa / itsumo / osoi / desu"
           ]
         },

@@ -102,7 +102,7 @@ export const home: AreaDict = {
     reviewCta: "Begin met herhalen →",
     practiceTitle: "Oefenen",
     practiceDesc:
-      "Losse oefeningen voor hiragana, katakana en kanji. Flashcards, streekvolgorde en quizzen — los van je cursusvoortgang te gebruiken.",
+      "Losse oefeningen voor hiragana, katakana en kanji. Flashcards, kalligrafie en quizzen — los van je cursusvoortgang te gebruiken.",
     practiceCta: "Open oefenen →",
   },
 };

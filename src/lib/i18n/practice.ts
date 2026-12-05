@@ -31,20 +31,20 @@ export const practice: AreaDict = {
     later: "Later",
     hiraganaLabel: "Hiragana",
     hiraganaNote:
-      "Flashcards, quizzen en streekvolgorde-oefeningen voor elke hiragana uit de cursus.",
+      "Flashcards, quizzen en kalligrafie-oefeningen voor elke hiragana uit de cursus.",
     katakanaLabel: "Katakana",
     katakanaNote:
-      "Flashcards, quizzen en streekvolgorde-oefeningen voor elke katakana uit de cursus.",
+      "Flashcards, quizzen en kalligrafie-oefeningen voor elke katakana uit de cursus.",
     kanjiLabel: "Kanji",
     kanjiNote:
-      "Betekenis-, on'yomi- en kun'yomi-flashcards, quizzen en streekvolgorde-oefeningen voor elke kanji uit de Kanji-lessen.",
+      "Betekenis-, on'yomi- en kun'yomi-flashcards, quizzen en kalligrafie-oefeningen voor elke kanji uit de Kanji-lessen.",
     vocabularyLabel: "Woordenschat",
     vocabularyNote:
       "Flashcards en getypte quizzen over elk woordenschatwoord uit de cursus, filterbaar op boek of op wat je al hebt gestudeerd.",
     allPracticeBack: "← Alle oefeningen",
     phase3Note: "Oefeningen komen in Fase 3",
     phase3Body:
-      "Zodra de cursusinhoud is ingeladen, voeden de tekens die per eenheid worden geïntroduceerd hier flashcards, herkenningsquizzen, streekvolgorde-weergave en herhaling met spreiding.",
+      "Zodra de cursusinhoud is ingeladen, voeden de tekens die per eenheid worden geïntroduceerd hier flashcards, herkenningsquizzen, kalligrafieweergave en herhaling met spreiding.",
     katakanaNotIntroduced: "Katakana is nog niet geïntroduceerd in de ingeladen inhoud.",
   },
 };

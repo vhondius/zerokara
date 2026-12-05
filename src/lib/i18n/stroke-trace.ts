@@ -37,7 +37,7 @@ export const strokeTrace: AreaDict = {
     nextButton: "Volgende →",
     loadingStrokeData: "Streekgegevens laden…",
     couldntLoadStrokeData: "Kan de streekgegevens voor dit teken niet laden.",
-    watchThenTrace: "Bekijk de streekvolgorde en schakel dan over naar Natekenen.",
+    watchThenTrace: "Bekijk de kalligrafie en schakel dan over naar Natekenen.",
     drawEachStroke: "Teken elke streek op het raster. Elke streek wordt direct gecontroleerd.",
   },
 };

@@ -12843,7 +12843,7 @@
               "titleTranslations": {
                 "nl": "Je zou moeten: べきです"
               },
-              "explanation": "Attaching べきです after a verb's informal past (た) form creates 'you should [verb].' Despite using the past-tense form, the meaning has nothing to do with past tense — don't let that surface detail throw you off.",
+              "explanation": "Attaching べきです after a verb's informal dictionary form creates 'you should [verb].' With する, the shortened すべき is also common.",
               "explanationTranslations": {
                 "nl": "べきです achter de informele woordenboekvorm van een werkwoord maakt 'je zou [werkwoord] moeten' (zoals in het voorbeeld: べんきょうするべきです). Bij する hoor je ook de verkorte vorm すべき."
               },
@@ -12860,11 +12860,11 @@
             },
             {
               "id": "11-8",
-              "title": "You shouldn't — べきです with the ない form",
+              "title": "You shouldn't — べきではありません",
               "titleTranslations": {
-                "nl": "Je zou niet moeten: べきです ontkennend"
+                "nl": "Je zou niet moeten: べきではありません"
               },
-              "explanation": "For 'shouldn't,' attach べきです after the informal negative (ない) form instead of the past form.",
+              "explanation": "For 'shouldn't,' keep the verb in its dictionary form and make べき itself negative: べきではありません.",
               "explanationTranslations": {
                 "nl": "Voor 'zou niet moeten' blijft het werkwoord in de woordenboekvorm en wordt べき zelf ontkennend: べきではありません (zoals in het voorbeeld: よふかしするべきではありません)."
               },
@@ -13544,7 +13544,12 @@
               "promptTranslations": {
                 "nl": "Hoe zeg je 'Je zou niet laat moeten opblijven' met べきです?"
               },
-              "answer": "Yofukashi shinai bekidesu."
+              "answer": [
+                "Yofukashi suru bekidewa arimasen.",
+                "Yofukashi suru beki dewa arimasen.",
+                "Yofukashi suru bekija arimasen.",
+                "Yofukashi suru beki ja arimasen."
+              ]
             },
             {
               "id": "jfz4-l11-act-9",

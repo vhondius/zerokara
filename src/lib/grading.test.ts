@@ -31,6 +31,9 @@ describe("correct Japanese in any spelling (M2)", () => {
     ["tu", "tsu"],
     ["si", "shi"],
     ["zi", "ji"],
+    ["ningen", "ningen — human"],
+    ["にんげん", "ningen — human"],
+    ["otoko no ko", "otoko no ko — a boy"],
   ])("%s = %s", (answer, ref) => expect(lenient(answer, ref)).toBe(true));
 });
 

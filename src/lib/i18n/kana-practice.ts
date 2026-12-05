@@ -35,7 +35,7 @@ export const kanaPractice: AreaDict = {
     flashcardsLabel: "Flashcards",
     quizLabel: "Quiz",
     mistakesLabel: (v) => `Fouten (${v.n})`,
-    traceLabel: "Streekvolgorde",
+    traceLabel: "Kalligrafie",
     introducedSoFar: (v) => `Tot nu toe geïntroduceerd (${v.n})`,
     allCount: (v) => `Alle (${v.n})`,
     showingFiltered: (v) =>

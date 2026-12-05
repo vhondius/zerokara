@@ -139,7 +139,7 @@ export const settings: AreaDict = {
     requeueToggle: "Gemiste kaarten herhalen aan/uit",
     mixedDirectionLabel: "Gemengde herhalingsrichting",
     mixedDirectionHint:
-      "Ongeveer de helft van de woordenschatkaarten vraagt om het Japanse woord in plaats van de Engelse betekenis.",
+      "Ongeveer de helft van de woordenschatkaarten vraagt om het Japanse woord in plaats van de Nederlandse betekenis.",
     mixedDirectionToggle: "Gemengde herhalingsrichting aan/uit",
     faultLogTitle: "Foutenlogboek",
     faultLogCount: (v) => `${v.n} ${plural(Number(v.n), "melding", "meldingen")}`,
